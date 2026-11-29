@@ -38,6 +38,7 @@ import argparse
 parser = argparse.ArgumentParser(description='Create signatures for one or more places.')
 parser.add_argument("--place_rowid_fk", type=int, help="Rowid of place.")
 parser.add_argument("--project_rowid_fk", type=int, help="Rowid of project from sp.project.", default=None)
+parser.add_argument("--layer_rowid_fk", type=int, help="Rowid of a layer to create signatures for a single layer.", default=None)
 parser.add_argument("--where", help="SQL WHERE clause to select places to create signatures for.", default=None)
 parser.add_argument("--resolution_rowid_fk", required=True, help="Rowid of resolution from ref.resolution.")
 parser.add_argument("--process_rowid_fk", type=int, help="Rowid from core.process that started the run.", default=None)

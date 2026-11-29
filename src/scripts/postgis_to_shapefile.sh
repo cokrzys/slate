@@ -46,7 +46,7 @@ SQL=`sed -e 's/^"//' -e 's/"$//' <<<"$SQL"`
 #
 # ----- export
 #
-pgsql2shp -f $DEST -h localhost -p 5432 -u postgres slate "$SQL"
+pgsql2shp -k -f $DEST -h localhost -p 5432 -u postgres slate "$SQL"
 
 #
 # ----- remove zip file if it exists

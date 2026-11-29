@@ -394,8 +394,8 @@ class slateLayer extends algaeTblBase
     $tabs_array = (array(
       array('#overview_tab', 'Overview'),
       array('#stats_tab', 'Stats'),
-      array('#map_tab', 'Map')
-      // array('#signatures_tab', 'Signatures'),
+      array('#map_tab', 'Map'),
+      array('#signatures_tab', 'Signatures'),
       # array('#map_file_tab', 'Map File')
     ));
     if ($this->geoprocess->isCategorical())
@@ -450,11 +450,9 @@ class slateLayer extends algaeTblBase
     //
     // ----- signatures_tab
     //
-    /**
     echo '<div id="signatures_tab">';
-    // slateSignature::reportSignaturesForLayer($this->rowid);
+    slateSignature::reportSignaturesForLayer($this->rowid);
     echo '</div>';
-    */
     //
     // ----- info_tab
     //

@@ -180,7 +180,8 @@ class slateSignature extends algaeTblBase
         $s->read_row_from_database_with_rowid($row[0]);
         echo '<tr>';
         algaeTable::writeData($s->place->getHomepageLink(), False);
-        algaeTable::writeData($s->layer->getFormattedDisplayValue($s->numeric_val), False);
+        algaeTable::writeData($s->layer->getFormattedDisplayValue($s->numeric_val), 
+          False, '', '', '', $s->numeric_val);
         echo '</tr>';
       }
       algaeTable::end();

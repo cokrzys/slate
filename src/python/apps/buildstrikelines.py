@@ -19,11 +19,13 @@
 
 from osgeo import gdal
 import sys
+import os
 import json
 import math
 import argparse
 import shapefile
 import builtins
+from shutil import copyfile
 
 from algaecore import algaeCore
 from algaeapp import algaeApp
@@ -73,7 +75,6 @@ if len(shapes) <= 0: sys.exit("ERROR: No objects in the shapefile.")
 # ----- show number of shapes read
 #
 print("Read %r shapes from %s." % (len(shapes), args.input_shapefile))
-
 if args.debug: print(r.fields)
 
 #
@@ -88,7 +89,30 @@ for field in r.fields:
 # ----- attribute field not found
 #
 if strike_field == None: sys.exit("ERROR: Strike field %r not found in the shapefile.  Field names are case sensitive." % args.orientation_field)
-
 if args.debug: print(strike_field)
+
+#
+# ----- setup output shapefile, shapeType 3 = polyline
+#
+w = shapefile.Writer(args.output_shapefile, shapefile.POLYLINE)
+for field in r.fields:
+    print('Adding field ' + field[0])
+    w.field(field[0], field[1], field[2], field[3])
+    
+for shaperec in r.iterShapeRecords():
+    w.line([[[166100,3772000],[166101,3772001]]])
+    w.record(*shaperec.record)
+    
+w.close()
+
+#
+# ----- copy the projection file if it exists
+#
+input_prj_filename = os.path.splitext(args.input_shapefile)[0] + '.prj'
+if os.path.isfile(input_prj_filename):
+    output_prj_filename = os.path.splitext(args.output_shapefile)[0] + '.prj'
+    copyfile(input_prj_filename, output_prj_filename)
+
+
 
 

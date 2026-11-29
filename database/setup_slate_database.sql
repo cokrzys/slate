@@ -17,6 +17,7 @@
   2026.11.13 | Added histogram arrays to sp.layer.
   2026.11.16 | Added sp.relationship and sp.relationship_data.
   2026.11.18 | Stored procedure updates and dropped resolution_rowid_fk from sp.signature.
+  2026.11.28 | Added sp.field_set.
 
 */
 
@@ -29,7 +30,7 @@ SET client_min_messages TO WARNING;
 -- function to get the version
 --
 CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
-  $$ SELECT CAST('2026.11.18' AS VARCHAR); $$;
+  $$ SELECT CAST('2026.11.28' AS VARCHAR); $$;
   
 --
 -- add PostGIS support
@@ -544,6 +545,29 @@ CREATE TABLE sp.place_set
 );
 CREATE TRIGGER update_modified BEFORE UPDATE
   ON sp.place_set FOR EACH ROW EXECUTE PROCEDURE
+  algae_update_modified_column();
+  
+--
+-- sp.field_set
+--
+DROP TABLE IF EXISTS sp.field_set;
+DROP SEQUENCE IF EXISTS sp.field_set_rowid;
+CREATE SEQUENCE sp.field_set_rowid START 1;
+CREATE TABLE sp.field_set
+(
+  rowid INTEGER PRIMARY KEY DEFAULT nextval('sp.field_set_rowid'),
+  record_status_rowid_fk INTEGER NOT NULL REFERENCES ref.record_status DEFAULT algae_active_rowid(), 
+  project_rowid_fk INTEGER NOT NULL REFERENCES sp.project,
+  name VARCHAR NOT NULL UNIQUE,
+  html_color VARCHAR NOT NULL DEFAULT algae_default_color(),
+  sql VARCHAR,
+  description VARCHAR,
+  timestamp_loaded_utc TIMESTAMP NOT NULL DEFAULT current_timestamp,
+  timestamp_modified_utc TIMESTAMP NOT NULL DEFAULT current_timestamp,
+  UNIQUE(project_rowid_fk, name)
+);
+CREATE TRIGGER update_modified BEFORE UPDATE
+  ON sp.field_set FOR EACH ROW EXECUTE PROCEDURE
   algae_update_modified_column();
     
 --

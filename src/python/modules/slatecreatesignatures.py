@@ -385,7 +385,11 @@ class slateCreateSignatures:
     #------------------------------------------------------------------------------
         """
         """
-        rowids_array = self.mask_layer.get_layers_for_project(self.db, self.place.project.rowid, resolution.rowid)
+        rowids_array = []
+        if self.args.layer_rowid_fk != None:
+            rowids_array.append(self.args.layer_rowid_fk)
+        else:
+            rowids_array = self.mask_layer.get_layers_for_project(self.db, self.place.project.rowid, resolution.rowid)
         if rowids_array != None and len(rowids_array) > 0:
             num_used = 0
             for rowid in rowids_array:

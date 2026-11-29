@@ -56,8 +56,9 @@ class slateGraphProximity extends algaeGraphLine
                     	  CASE WHEN pd.integer_val IS NOT NULL THEN pd.integer_val ELSE 0 END AS val
                     	FROM sp.signature s
                     	INNER JOIN sp.place p ON s.place_rowid_fk = p.rowid
+                      INNER JOIN sp.layer l ON s.layer_rowid_fk = l.rowid
                     	LEFT OUTER JOIN sp.place_data pd ON pd.place_rowid_fk = p.rowid AND pd.field_rowid_fk = $1
-                    	WHERE s.layer_rowid_fk = $2 AND s.resolution_rowid_fk = $3
+                    	WHERE s.layer_rowid_fk = $2 AND l.resolution_rowid_fk = $3
                     ) t1
                   ) t2";
     
