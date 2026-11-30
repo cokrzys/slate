@@ -33,6 +33,7 @@ class slateConfig(algaeConfig):
         #
         # ----- could be changed via an external configuration file
         #
+        self.source_data_folder = 'sd'
         self.geoprocesses_folder = 'gp'
         self.places_folder = 'pl'
         self.low_resolution_folder = 'r01'

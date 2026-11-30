@@ -23,6 +23,7 @@ from algaetblcoreappuser import algaeTblCoreAppUser
 from algaetblnamedobjectbase import algaeTblNamedObjectBase
 
 from slateapp import slateApp
+from numpy import require
 
 class slateProject(algaeTblNamedObjectBase):
     
@@ -54,13 +55,16 @@ class slateProject(algaeTblNamedObjectBase):
             slateApp.error_message('Unsupported project directory type ' + str(dirtype) + '.')
         return None
     
-    def get_item_directory(self, resolution_folder, item_folder, rowid):
+    def get_item_directory(self, resolution_folder, item_folder, rowid, require_resolution = True):
     # ------------------------------------------------------------------------------
         """
         """        
         if self.debug: print('DEBUG: in get_item_directory ' + self.folder)
-        if resolution_folder != None and item_folder != None:
-            d = os.path.join(self.get_directory(), resolution_folder, item_folder)
+        if resolution_folder != None or not require_resolution:
+            if resolution_folder != None:            
+                d = os.path.join(self.get_directory(), resolution_folder, item_folder)
+            else:
+                d = os.path.join(self.get_directory(), item_folder)
             newdir = algaeCore.get_path_from_rowid(rowid, app.config.rowid_directory_levels)
             if len(newdir) > 0:
                 d += '/' + newdir + '/'

@@ -559,6 +559,19 @@ class slateSourceData extends algaeTblBase
     parent::delete();
   }
   
+  public static function selectSourceData($id, $default, $required = False)
+  // --------------------------------------------------------------------------
+  {
+    $o = new slateSourceData();
+    if (is_numeric($default))
+    {
+      $o->read_row_from_database_with_rowid($default);
+      $default = $o->name;
+    }
+    $sql = "SELECT name, rowid FROM $o->table_name ORDER BY 1";
+    return algaeForm::selectWithSQL($sql, $id, $default, $required, [], 500);
+  }
+  
 }
 
 

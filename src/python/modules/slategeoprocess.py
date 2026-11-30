@@ -25,6 +25,7 @@ from refdatatype import refDataType
 from refdatagroup import refDataGroup
 from refunits import refUnits
 from slateproject import slateProject
+from slatesourcedata import slateSourceData
 from slatesourcefile import slateSourceFile
 
 class slateGeoProcess(algaeTblBase):
@@ -103,6 +104,14 @@ class slateGeoProcess(algaeTblBase):
                     if sf.rowid != None:
                         parms['shapefile'] = sf.filename
                         # setattr(self, 'shapefile', shp)
+                #
+                #
+                #
+                if key == 'source_data_rowid_fk':
+                    o = slateSourceData()
+                    o.read_row_from_database_with_rowid(db, value, True)
+                    if o.rowid != None:
+                        parms['alternate_output_folder'] = o.get_directory()
             #
             # ----- load extra data typically in a derived class
             #

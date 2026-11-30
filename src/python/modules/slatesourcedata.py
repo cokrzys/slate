@@ -41,6 +41,10 @@ class slateSourceData(algaeTblBase):
         self.data_location = refDataLocation()
         self.folder = None
         self.url = None
+        
+    def get_directory(self):
+    # ---------------------------------------------------------------------------  
+        return self.project.get_item_directory(None, app.config.source_data_folder, self.rowid, False)
 
 
 

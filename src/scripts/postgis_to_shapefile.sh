@@ -24,9 +24,9 @@ SETVARS=$(jq -r '.scriptsFolder' $PARMS)'set_common_vars.sh'
 # ----- variables unique to this script
 #
 DEST_FILENAME=$(jq -r '.output_shapefile' $PARMS)
-DEST=$WORKING_FOLDER$DEST_FILENAME
+DEST=$ALTERNATE_OUTPUT_FOLDER$DEST_FILENAME
 DEST_BASE=`basename $DEST .shp`
-ZIP_FILE=$WORKING_FOLDER$DEST_BASE".zip"
+ZIP_FILE=$ALTERNATE_OUTPUT_FOLDER$DEST_BASE".zip"
 
 #
 # ----- show header
@@ -58,7 +58,7 @@ fi
 #
 # ----- put shapefile parts into a zip file
 #
-zip -j $ZIP_FILE $WORKING_FOLDER$DEST_BASE*
+zip -j $ZIP_FILE $ALTERNATE_OUTPUT_FOLDER$DEST_BASE*
 
 #
 # ----- show environment

@@ -12,6 +12,26 @@
         "type": "sqlTextBox"
       },
       {
+        "controlId": "source_data_rowid_fk",
+        "prompt": "Dataset",
+        "note": "Where the exported shapefile will be written.",
+        "type": "selectDataset"
+      },
+      {
+        "controlId": "output_shapefile",
+        "prompt": "Output Shapefile",
+        "type": "textInput"
+      }  
+    ]
+  },
+  {
+    "name": "Strikelines for Deposits",
+    "uniqueId": "gp002",
+    "command": "build_strikelines.sh",
+    "description": "Build strikelines for a shapefile of deposits with orientation data.",
+    "parameters": 
+    [
+      {
         "controlId": "output_shapefile",
         "prompt": "Output Shapefile",
         "type": "textInput"

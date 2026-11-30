@@ -106,16 +106,32 @@ class slateGeoProcGeneric extends slateGeoProcess
   protected function addDerivedFieldsToForm()
   // --------------------------------------------------------------------------
   {
+    global $app;
     parent::addDerivedFieldsToForm();
     if ( ($this->parameters_from_config != null) && (count($this->parameters_from_config) > 0) )
     {
       echo '<p />'; 
       foreach ($this->parameters_from_config as $parameter)
       {
+        $note = null;
+        if (property_exists($parameter, 'note'))
+        {
+          $note = $parameter->note;
+        }
+        //
+        //
+        //
         if ($parameter->type == 'textInput')
         {
           algaeTable::writeTwoColumns($parameter->prompt, 
-            algaeForm::inputText($parameter->controlId, $this->{$parameter->controlId}, 40), False);
+            algaeForm::inputText($parameter->controlId, $this->{$parameter->controlId}, 40) .
+              $app->getDetailString($note), False);
+        }
+        elseif ($parameter->type == 'selectDataset') 
+        {
+          algaeTable::writeTwoColumns($parameter->prompt,
+            slateSourceData::selectSourceData($parameter->controlId, $this->{$parameter->controlId}) .
+              $app->getDetailString($note), False);
         }
       }
     }
