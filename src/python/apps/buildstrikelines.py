@@ -29,6 +29,7 @@ from shutil import copyfile
 
 from algaecore import algaeCore
 from algaeapp import algaeApp
+from algaepoint2d import algaePoint2D
 
 app = algaeApp(False, False)
 sys.path.append(app.config.getAppConfigParameter('slate', 'pythonModulesPath'))
@@ -42,6 +43,7 @@ parser = argparse.ArgumentParser(description='Build strike lines from point data
 parser.add_argument("input_shapefile", help="Input points shapefile.")
 parser.add_argument("output_shapefile", help="Output lines shapefile.")
 parser.add_argument("--orientation_field", default='strike', required=True, help="Field that contains strike orientation.")
+parser.add_argument("--line_length", default=10000, type=float, help="Line length in projected units.")
 parser.add_argument("-debug", help="Debug messages.", action="store_true")
 args = parser.parse_args()
 
@@ -92,15 +94,26 @@ if strike_field == None: sys.exit("ERROR: Strike field %r not found in the shape
 if args.debug: print(strike_field)
 
 #
-# ----- setup output shapefile, shapeType 3 = polyline
+# ----- setup output shapefile
 #
 w = shapefile.Writer(args.output_shapefile, shapefile.POLYLINE)
-for field in r.fields:
-    print('Adding field ' + field[0])
-    w.field(field[0], field[1], field[2], field[3])
+w.fields = r.fields
     
+r = shapefile.Reader(args.input_shapefile)
 for shaperec in r.iterShapeRecords():
-    w.line([[[166100,3772000],[166101,3772001]]])
+    # print("%r" % shaperec.shape.shapeTypeName)
+    print("%r %r" % (shaperec.shape.points[0][0], shaperec.shape.points[0][1]))
+    
+    print("%r" % shaperec.record[args.orientation_field])
+    
+    pt1 = algaePoint2D(shaperec.shape.points[0][0], shaperec.shape.points[0][1])
+    pt2 = algaePoint2D(shaperec.shape.points[0][0], shaperec.shape.points[0][1])
+    pt1.azimuth_move(shaperec.record[args.orientation_field], args.line_length / 2)
+    back_azimuth = shaperec.record[args.orientation_field] + 180
+    if back_azimuth > 360: back_azimuth -= 360
+    pt2.azimuth_move(back_azimuth, args.line_length / 2)
+    
+    w.line([[pt1.as_list(), pt2.as_list()]])
     w.record(*shaperec.record)
     
 w.close()
