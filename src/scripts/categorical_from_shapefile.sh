@@ -55,6 +55,10 @@ if [ "$(jq -r '.legend_rowid_fk' $PARMS)" ] && [ "$(jq -r '.legend_rowid_fk' $PA
   ARRAY_OPTIONAL_PARAMETERS+=( --legend_rowid_fk )
   ARRAY_OPTIONAL_PARAMETERS+=( "$(jq -r '.legend_rowid_fk' $PARMS)" )
 fi
+if [ "$(jq -r '.geoProcessName' $PARMS)" ] && [ "$(jq -r '.geoProcessName' $PARMS)" != '' ]; then
+  ARRAY_OPTIONAL_PARAMETERS+=( --new_legend_name )
+  ARRAY_OPTIONAL_PARAMETERS+=( "$(jq -r '.geoProcessName' $PARMS)" )
+fi
 
 #
 # ----- code categorical values

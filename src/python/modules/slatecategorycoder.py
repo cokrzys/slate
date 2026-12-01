@@ -108,7 +108,10 @@ class slateCategoryCoder:
             print('Making a new legend.')
             filename =  os.path.basename(self.args.input_file)
             filename_parts = os.path.splitext(filename)
-            legend_name = filename_parts[0] + ' | ' + self.args.attribute_field
+            if self.args.new_legend_name != None:
+                legend_name = self.args.new_legend_name + ' | ' + self.args.attribute_field
+            else:
+                legend_name = filename_parts[0] + ' | ' + self.args.attribute_field
             sl.make_legend(self.db, legend_name, unique)
             sl.load_legend_items(self.db)
         else:

@@ -39,6 +39,7 @@ parser = argparse.ArgumentParser(description='Add categoory codes to a shapefile
 parser.add_argument("input_file", help="Input shapefile.")
 parser.add_argument("output_file", help="Output shapefile.")
 parser.add_argument("--legend_rowid_fk", default=None, help="Optional rowid for a legend in the database.")
+parser.add_argument("--new_legend_name", default=None, help="Optional name for a new legend.")
 parser.add_argument("-af", "--attribute_field", required=True, default=None, help="Attribute field.")
 parser.add_argument("-ot", "--output_type", default="Byte", help="Output raster type, used to check the number of unique values.")
 parser.add_argument("-debug", help="Debug messages.", action="store_true")
