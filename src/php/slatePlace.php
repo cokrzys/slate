@@ -126,8 +126,8 @@ class slatePlace extends algaeTblNamedObjectBase
     algaeForm::startTabs(array(
       array('#overview_tab', 'Overview'),
       array('#map_tab', 'Map'),
-      array('#signature_tab', 'Signature')
-      // array('#files_tab', 'Files')
+      array('#signature_tab', 'Signature'),
+      array('#files_tab', 'Files')
     ));
     //
     // ----- overview_tab
@@ -164,11 +164,9 @@ class slatePlace extends algaeTblNamedObjectBase
     //
     // ----- files_tab
     //
-    /*
     echo '<div id="files_tab">';
     slateFolder::reportFiles($this->getDirectory());
     echo '</div>';
-    */
     //
     // ----- end tabs
     //

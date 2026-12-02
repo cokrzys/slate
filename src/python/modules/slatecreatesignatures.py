@@ -267,7 +267,7 @@ class slateCreateSignatures:
             incremental_model.create_zero_raster_from_layer(self.mask_layer, np.float32)
             incremental_model.data = self.model_layer.data / self.num_model_layers
             
-            output_file = self.place.get_directory(resolution.folder) + self.place.abbreviation
+            output_file = self.place.get_directory(resolution.folder) + self.place.get_abbreviation()
             output_file += '_sig_model_' + str(self.num_model_layers).zfill(3) + '_layers.tiff'
             print('DEBUG: ' + output_file)
             
@@ -302,8 +302,12 @@ class slateCreateSignatures:
                 data_range = None
                 if layer.sig_lower_cutoff != None and layer.sig_upper_cutoff != None:
                     data_range = float(layer.sig_upper_cutoff - layer.sig_lower_cutoff)
-                else:
+                elif layer.data_q3 != None and layer.data_q1 != None:
                     data_range = float(layer.data_q3 - layer.data_q1)
+                elif layer.data_min != None and layer.data_max != None:
+                    data_range = float(layer.data_min - layer.data_max)
+                else:
+                    data_range = 0
                     
                 print('data_range = %r' % data_range)
                 #
@@ -316,15 +320,15 @@ class slateCreateSignatures:
                 offset = 10
                 
                 val_p2 = layer.get_data_value(self.cell_coords[0] + offset, self.cell_coords[1] + offset)
-                print('Value at (%r, %r) = %r' % (self.cell_coords[0] + offset, self.cell_coords[1] + offset, val_p2))
+                if self.debug: print('Value at (%r, %r) = %r' % (self.cell_coords[0] + offset, self.cell_coords[1] + offset, val_p2))
                 
                 test_val = signature_layer.get_data_value(self.cell_coords[0], self.cell_coords[1])
-                print('Test val = %r, it should be 1.' % (test_val))
+                if self.debug: print('Test val = %r, it should be 1.' % (test_val))
                 
                 second_val = 1 - (abs(signature.numeric_val - val_p2) / data_range)
                 
                 test_val = signature_layer.get_data_value(self.cell_coords[0] + offset, self.cell_coords[1] + offset)
-                print('Second test val = %r, it should not be %r.' % (test_val, second_val))
+                if self.debug: print('Second test val = %r, it should not be %r.' % (test_val, second_val))
                 
             #
             # ----- apply the mask layer
@@ -338,16 +342,16 @@ class slateCreateSignatures:
             #
             filename_parts = os.path.splitext(os.path.basename(layer.filename))
             output_file = self.place.get_directory(resolution.folder) + filename_parts[0]
-            output_file += '_' + signature.place.abbreviation + '_sig' + filename_parts[1]
+            output_file += '_' + signature.place.get_abbreviation() + '_sig' + filename_parts[1]
             
             print(output_file)
             
             signature_layer.write_raster(output_file, 6, slateApp.NODATA_FLOAT32) # 6 = gdal float32 code
             signature_layer.filename = output_file
             
-            self.make_colored_raster(output_file, app.config.model_palette_file)
+            # self.make_colored_raster(output_file, app.config.model_palette_file)
             
-            self.make_annotated_raster(output_file, layer, resolution)
+            # self.make_annotated_raster(output_file, layer, resolution)
             
             #
             #
@@ -376,9 +380,10 @@ class slateCreateSignatures:
             sig.numeric_val = float(val)
             sig.write(self.db)
             #
+            # ----- build model
             #
-            #
-            # self.create_signature_raster(sig, layer, resolution)
+            if self.args.build_model:
+                self.create_signature_raster(sig, layer, resolution)
             
         
     def loop_through_layers(self, resolution):

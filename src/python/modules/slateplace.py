@@ -49,6 +49,14 @@ class slatePlace(algaeTblNamedObjectBase):
         """
         """
         return self.project.create_item_directory(resolution_name, app.config.places_folder, self.rowid)
+    
+    def get_abbreviation(self):
+    # ------------------------------------------------------------------------------
+        """
+        """
+        if self.abbreviation != None: return self.abbreviation
+        if self.rowid != None and self.rowid > 0: return str(self.rowid)
+        return ''
         
             
         
