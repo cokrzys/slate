@@ -18,6 +18,7 @@
   2026.11.16 | Added sp.relationship and sp.relationship_data.
   2026.11.18 | Stored procedure updates and dropped resolution_rowid_fk from sp.signature.
   2026.11.28 | Added sp.field_set.
+  2026.12.01 | Added html_color to sp.map.
 
 */
 
@@ -30,7 +31,7 @@ SET client_min_messages TO WARNING;
 -- function to get the version
 --
 CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
-  $$ SELECT CAST('2026.11.28' AS VARCHAR); $$;
+  $$ SELECT CAST('2026.12.01' AS VARCHAR); $$;
   
 --
 -- add PostGIS support
@@ -799,6 +800,7 @@ CREATE TABLE sp.map
   record_status_rowid_fk INTEGER NOT NULL REFERENCES ref.record_status DEFAULT algae_active_rowid(),
   project_rowid_fk INTEGER NOT NULL REFERENCES sp.project,
   name VARCHAR NOT NULL,
+  html_color VARCHAR NOT NULL DEFAULT algae_default_color(),
   center GEOGRAPHY(Point),
   zoom_level INTEGER,
   description VARCHAR,

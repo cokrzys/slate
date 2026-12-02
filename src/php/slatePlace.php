@@ -140,6 +140,10 @@ class slatePlace extends algaeTblNamedObjectBase
     //
     echo '<div id="map_tab">';
     $map = new algaeMap();
+    $map->addMarker = True;
+    $map->centerLatitude = $this->latitude;
+    $map->centerLongitude = $this->longitude;
+    
     $study_area = new slateStudyArea();
     $study_area->readRowFromDatabaseWithProjectRowid($app->getCurrentProjectRowid());
     $study_area->setMapBounds($map);

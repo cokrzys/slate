@@ -391,8 +391,9 @@ class slateGeoProcess extends algaeTblBase
     }
     else
     {
-      $s = new slateShapefile();
-      echo '<a href="', $s->selectpage, '?project_rowid_fk=', $project_rowid_fk, '">Upload a Shapefile</a> and setup the Study Area before adding Processing.<p />';
+      echo 'TODO: Upload a shapefile and setup the study area.<p />';
+      # $s = new slateShapefile();
+      # echo '<a href="', $s->selectpage, '?project_rowid_fk=', $project_rowid_fk, '">Upload a Shapefile</a> and setup the Study Area before adding Processing.<p />';
     }
   }
   

@@ -1,0 +1,73 @@
+  {
+    "tableName": "sp.shapefile",
+    "parentTableName": "algae.named_object_base",
+    "comment": "Support for shapefiles and the sp.shapefile table.  TODO: Flush out reading additional fields from extent box.",
+    "source": "slate",
+    "phpClass": "slateShapefile",
+    "pythonClass": "slateShapefile",
+    "columns":
+    [
+      {
+        "name": "project_rowid_fk",
+        "variableName": "project.rowid",
+        "formVariableName": "project.name",
+        "altWriteSQL": "(SELECT rowid FROM sp.project WHERE name = %(project.name)s)",
+        "required": true,
+        "uniqueKey": true,
+        "canUpdate": false
+      },
+      {
+        "name": "source_filename",
+        "required": true,
+        "canUpdate": false
+      },
+      {
+        "name": "srid_fk",
+        "required": true,
+        "canUpdate": false
+      },
+      {
+        "name": "year"
+      },
+      {
+        "name": "source_url"
+      },
+      {
+        "name": "geometry_type_rowid_fk",
+        "variableName": "geometry_type.rowid",
+        "formVariableName": "geometry_type.name",
+        "altWriteSQL": "(SELECT rowid FROM ref.geometry_type WHERE name = %(geometry_type.name)s)",
+        "required": true
+      },
+      {
+        "name": "timeframe_rowid_fk",
+        "variableName": "timeframe.rowid",
+        "formVariableName": "timeframe.name",
+        "altWriteSQL": "(SELECT rowid FROM ref.timeframe WHERE name = %(timeframe.name)s)",
+        "required": true
+      },
+      {
+        "name": "app_user_rowid_fk",
+        "canUpdate": false,
+        "variableName": "app_user.rowid"
+      },
+      {
+        "name": "extent",
+        "canRead": false,
+        "canUpdate": false,
+        "altWriteSQL": "ST_SetSRID(ST_MakeBox2D(ST_transform(ST_SetSRID(ST_MakePoint(%(proj_min_x)s, %(proj_min_y)s), %(srid_fk)s), 4326),ST_transform(ST_SetSRID(ST_MakePoint(%(proj_max_x)s, %(proj_max_y)s), %(srid_fk)s), 4326)), 4326)"
+      },
+      {
+        "name": "coord_system_name",
+        "canInsert": false,
+        "canUpdate": false,
+        "altReadSQL": "split_part(spatial_ref_sys.srtext, '\"', 2)"
+      }
+    ],
+    "relationships":
+    [
+      {
+        "joinSQL": "INNER JOIN spatial_ref_sys ON sp.shapefile.srid_fk = spatial_ref_sys.srid"
+      }
+    ]
+  }
