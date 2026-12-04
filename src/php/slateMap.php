@@ -62,7 +62,6 @@ class slateMap extends algaeTblNamedObjectBase
   public function reportRecords($tableId = 'slateMapsTable', $whereClause = '', $maxRecords = 10000)
   // --------------------------------------------------------------------------
   {
-    global $app;
     // $add_link = $app->getPageLink($this->editpage, 'Add a Map', algaeAccess::ROLE_WRITE, $app->settings->appName, '') . '<p />';
     // echo $add_link;
     parent::reportRecords($tableId, $whereClause, $maxRecords);
@@ -94,7 +93,7 @@ class slateMap extends algaeTblNamedObjectBase
     $this->project->rowid = $app->getCurrentProjectRowid();
     if ($this->project->rowid > 0)
     {
-      $this->reportRecords('slateMapsTable', ' WHERE sp.project.rowid = ' . $this->project->rowid);
+      $this->reportRecords('slateMapsTable', " WHERE $this->table_name.project_rowid_fk = " . $this->project->rowid);
     }
   }
   
