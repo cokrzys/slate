@@ -428,6 +428,12 @@ class slateLayer extends algaeTblBase
     $places_layer->sql = 'SELECT rowid, name, ST_Transform(location::geometry, 4326) AS geom FROM sp.place';
     $map->addLayer($places_layer);
     
+    /**
+    $places_layer = new algaeMapLayerPostGIS('MRDS', 'mrds', 1, 4326);
+    $places_layer->sql = 'SELECT rowid, name, ST_Transform(location::geometry, 4326) AS geom FROM sp.place';
+    $map->addLayer($places_layer);
+    */
+    
     $map->endMapFile();
     $map->show();
     echo '</div>';
