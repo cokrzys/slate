@@ -35,6 +35,7 @@ class slateGeoProcess extends algaeTblBase
   public $showBatchParametersTab;
   public $showAddLink;
   public $sequence;
+  public $record_status;
   
   /**
    * Constructor.
@@ -67,6 +68,7 @@ class slateGeoProcess extends algaeTblBase
     $this->showBatchParametersTab = False;
     $this->showAddLink = True;
     $this->project = new slateProject();
+    $this->record_status = new algaeTblRecordStatus();
     $this->process = new algaeTblCoreProcess();
     $this->data_type = new refDataType();
     $this->data_group = new refDataGroup();
@@ -207,7 +209,7 @@ class slateGeoProcess extends algaeTblBase
     algaeTable::writeTwoColumns('Folder', $this->getDirectory());
     algaeTable::writeTwoColumns('Notes', $this->description);
     algaeTable::writeTwoColumns('PHP Class', $this->php_class, False);
-    // algaeTable::writeTwoColumns('Data Type', $this->data_type->name);
+    $this->record_status->writeAsTwoColumns();
     algaeTable::writeTwoColumns('Created', $this->timestamp_loaded_utc);
     algaeTable::writeTwoColumns('Modified', $this->timestamp_modified_utc);
     algaeTable::writeTwoColumns('Rowid', $this->rowid);
@@ -733,6 +735,10 @@ class slateGeoProcess extends algaeTblBase
       echo '<tr><td colspan="2">';
       echo '<textarea name="description" cols="83" rows="7">', algaeCore::toHtml($this->description), '</textarea><p />';
       echo '</td></tr>';
+      //
+      // ----- record status
+      //
+      algaeTable::writeTwoColumns('Status', $this->record_status->getControl($this), False);
       algaeTable::end();
       //
       // ----- save button

@@ -371,6 +371,11 @@
         "required": true
       },
       {
+        "name": "record_status_rowid_fk",
+        "variableName": "record_status.rowid",
+        "required": true
+      },
+      {
         "name": "process_rowid_fk",
         "variableName": "process.rowid"
       },

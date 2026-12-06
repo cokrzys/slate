@@ -49,6 +49,7 @@ class slateGeoProcProximity extends slateGeoprocess
     $this->data_type->name = 'Float32';
     $this->data_distribution->name = 'Proximity';
     $this->units->name = 'Meters';
+    $this->num_decimals = 0;
     $this->max_distance = null;
     $this->output_prefix = null;
     $this->filter = null;
