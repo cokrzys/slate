@@ -119,6 +119,7 @@ class slateApp extends algaeApp
   // --------------------------------------------------------------------------
   {
     echo '<ul>';
+    echo '<li>', $this->getPageLink($this->getURLBase() . 'browse_inactive_geoprocesses.php', 'InActive GeoProcesses', algaeAccess::ROLE_READ, $this->config->app_name, ''), '</li>';
     echo '<li>', $this->getPageLink($this->getURLBase() . 'report_processes.php', 'Processes', algaeAccess::ROLE_READ, $this->config->app_name, ''), '</li>';
     echo '</ul>';
   }

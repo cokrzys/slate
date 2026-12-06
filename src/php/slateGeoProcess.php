@@ -350,7 +350,7 @@ class slateGeoProcess extends algaeTblBase
   /**
    * Report records for the current project.
    */
-  public function reportRecordsForCurrentProject($showAddLink = True)
+  public function reportRecordsForCurrentProject($showAddLink = True, $type = algaeTblRecordStatus::ACTIVE)
   // --------------------------------------------------------------------------
   {
     global $app;
@@ -359,9 +359,24 @@ class slateGeoProcess extends algaeTblBase
     {
       $savedShowLink = $this->showAddLink;
       $this->showAddLink = $showAddLink;
-      $this->reportRecords('slateGeoProcessingTable', ' WHERE project_rowid_fk = ' . $this->project->rowid);
+      $where = ' WHERE project_rowid_fk = ' . $this->project->rowid;
+      $where .= " AND " . algaeTblRecordStatus::getFilter($type);
+      $this->reportRecords('slateGeoProcessingTable', $where);
       $this->showAddLink = $savedShowLink;
     }
+  }
+  
+  /**
+   * Report InActive geoprocesses for the current project.
+   * @param string $title Tab title
+   */
+  public static function reportInActiveForCurrentProject($title)
+  // --------------------------------------------------------------------------
+  {
+    algaeForm::startSingleTab($title);
+    $p = new slateGeoprocess();
+    $p->reportRecordsForCurrentProject(False, algaeTblRecordStatus::INACTIVE);
+    algaeform::endSingleTab();
   }
   
   /**
