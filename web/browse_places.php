@@ -29,17 +29,13 @@
   // ----- initial the html page
   //
   $title = 'Places';
-  $app->startPage($title);
+  $app->startPage($title, '', False);
+  $app->addJavaScriptLibrary('js/slatePlaceReport.js');
+  $app->closeHeadSection();
   $app->showHeader($title);
   //
   // ----- page content
   //
-  /*
-  algaeForm::startSingleTab($title);
-  $o = new slatePlace();
-  $o->reportRecordsForCurrentProject();
-  algaeform::endSingleTab();
-  */
   $o = new slatePlaceReport();
   $o->show();
   //
