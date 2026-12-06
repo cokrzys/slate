@@ -256,6 +256,12 @@ class slateLayer extends algaeTblBase
       $where = ' WHERE sp.project.rowid = ' . $project_rowid_fk;
       $where .= ' AND ' . $this->table_name . '.resolution_rowid_fk = ';
       $where .= "(SELECT rowid FROM ref.resolution WHERE name = '" . $app->getResolutionName() . "')";
+      //
+      // ----- exclude layers where the geoprocess is inactive
+      //
+      $where .= " AND $this->table_name.geoprocess_rowid_fk NOT IN (";
+      $where .= slateGeoProcess::getInActiveSQL($project_rowid_fk);
+      $where .= ")";
       $this->reportRecords('slateLayersTable', $where);
     }
   }

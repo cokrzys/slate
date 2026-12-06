@@ -969,6 +969,23 @@ class slateGeoProcess extends algaeTblBase
     return null;
   }
   
+  /**
+   * Get SQL that selects all InActive geoprocess rowids for a project.
+   * @param integer $project_rowid_fk Project rowid.
+   * @return string Complete SQL query with the rowids to exclude.
+   */
+  public static function getInActiveSQL($project_rowid_fk)
+  // --------------------------------------------------------------------------
+  {
+    $gp = new slateGeoProcess();
+    $sql = "SELECT rowid
+            FROM $gp->table_name
+            WHERE project_rowid_fk = $project_rowid_fk 
+              AND ";
+    $sql .= algaeTblRecordStatus::getFilter(algaeTblRecordStatus::INACTIVE);
+    return $sql;
+  }
+  
 }
 
 
