@@ -56,6 +56,8 @@ app = slateApp()
 builtins.app = app # add app to builtins for true globl access
 gdal.DontUseExceptions() # prevents warning re: future exceptions use by default
 
+print ('')
+
 #
 # ----- read input shapefile
 #
@@ -76,7 +78,7 @@ if len(shapes) <= 0: sys.exit("ERROR: No objects in the shapefile.")
 #
 # ----- show number of shapes read
 #
-print("Read %r shapes from %s." % (len(shapes), args.input_shapefile))
+print("Read %r shapes from %s." % (len(shapes), os.path.basename(args.input_shapefile)))
 if args.debug: print(r.fields)
 
 #
@@ -99,24 +101,25 @@ if args.debug: print(strike_field)
 w = shapefile.Writer(args.output_shapefile, shapefile.POLYLINE)
 w.fields = r.fields
     
-r = shapefile.Reader(args.input_shapefile)
+num = 0
 for shaperec in r.iterShapeRecords():
-    # print("%r" % shaperec.shape.shapeTypeName)
-    print("%r %r" % (shaperec.shape.points[0][0], shaperec.shape.points[0][1]))
-    
-    print("%r" % shaperec.record[args.orientation_field])
-    
+    if args.debug:
+        print("%r" % shaperec.shape.shapeTypeName)
+        print("%r %r" % (shaperec.shape.points[0][0], shaperec.shape.points[0][1]))
+        print("%r" % shaperec.record[args.orientation_field])
     pt1 = algaePoint2D(shaperec.shape.points[0][0], shaperec.shape.points[0][1])
     pt2 = algaePoint2D(shaperec.shape.points[0][0], shaperec.shape.points[0][1])
     pt1.azimuth_move(shaperec.record[args.orientation_field], args.line_length / 2)
     back_azimuth = shaperec.record[args.orientation_field] + 180
     if back_azimuth > 360: back_azimuth -= 360
     pt2.azimuth_move(back_azimuth, args.line_length / 2)
-    
     w.line([[pt1.as_list(), pt2.as_list()]])
     w.record(*shaperec.record)
+    num += 1
     
 w.close()
+
+print(str(num) + ' strikeline(s) created.')
 
 #
 # ----- copy the projection file if it exists
