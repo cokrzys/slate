@@ -133,9 +133,15 @@ class slateSignature extends algaeTblBase
   {
     global $app;
     $sql = "SELECT layer_rowid_fk, numeric_val
-            FROM sp.signature s
+            FROM $this->table_name s
             INNER JOIN sp.layer l ON s.layer_rowid_fk = l.rowid AND resolution_rowid_fk = $2
             WHERE place_rowid_fk = $1";
+    //
+    // ----- do not display data for InActive geoprocesses
+    //
+    $sql .= " AND l.geoprocess_rowid_fk NOT IN (";
+    $sql .= slateGeoProcess::getInActiveSQL($place->project->rowid);
+    $sql .= ")";
     $parms = array($place->rowid, $app->getResolutionRowid());
     $data = algaeDB::getArray($sql, $parms);
     if (($data != null) && (count($data) > 0))

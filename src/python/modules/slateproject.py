@@ -87,7 +87,7 @@ class slateProject(algaeTblNamedObjectBase):
             os.makedirs(d, exist_ok=True)
             time.sleep(0.25) # short pause in seconds to make sure new directory is recognized by os.path.exists()
         if os.path.exists(d):
-            print('Item directory = ' + d)
+            if self.debug: print('Item directory = ' + d)
             return True
         else:
             algaeApp.error_message('Unable to create directory ' + d)

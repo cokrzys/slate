@@ -44,7 +44,7 @@ parser.add_argument("--resolution_rowid_fk", required=True, help="Rowid of resol
 parser.add_argument("--process_rowid_fk", type=int, help="Rowid from core.process that started the run.", default=None)
 parser.add_argument("-bm", "--build_model", help="Build signature models.", action="store_true")
 parser.add_argument("--max_to_run", type=int, help="Maximum number of geoprocesses to run.", default=None)
-parser.add_argument("--debug", help="Debug messages.", action="store_true")
+parser.add_argument("-debug", help="Debug messages.", action="store_true")
 args = parser.parse_args()
 
 #==============================================================================
@@ -54,6 +54,7 @@ args = parser.parse_args()
 
 app = slateApp()
 builtins.app = app
+gdal.DontUseExceptions() # prevents warning re: future exceptions use by default
 
 #
 # ----- open database

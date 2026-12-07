@@ -21,6 +21,7 @@ from algaecore import algaeCore
 from algaeapp import algaeApp
 from algaedb import algaeDB
 from algaetblbase import algaeTblBase
+from algaetblrecordstatus import algaeTblRecordStatus
 
 from slateapp import slateApp
 from refresolution import refResolution
@@ -238,7 +239,9 @@ class slateLayer(algaeTblBase):
                 FROM {table}
                 INNER JOIN sp.geoprocess ON {table}.geoprocess_rowid_fk = {geoprocess_table}.rowid
                 WHERE {geoprocess_table}.project_rowid_fk = %(project_rowid_fk)s 
-                AND {table}.resolution_rowid_fk =  %(resolution_rowid_fk)s""".format(table=self.table_name, geoprocess_table=self.geoprocess.table_name)
+                AND {geoprocess_table}.""".format(table=self.table_name, geoprocess_table=self.geoprocess.table_name)
+        sql += algaeTblRecordStatus.getFilter(algaeTblRecordStatus.ACTIVE)      
+        sql += """ AND {table}.resolution_rowid_fk =  %(resolution_rowid_fk)s""".format(table=self.table_name)
         sql += " ORDER BY {table}.filename""".format(table=self.table_name)
         parms = {'project_rowid_fk': project_rowid_fk, 'resolution_rowid_fk': resolution_rowid_fk}
         data = db.get_all(sql, parms)

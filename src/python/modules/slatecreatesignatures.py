@@ -21,6 +21,7 @@ from algaecore import algaeCore
 from algaeapp import algaeApp
 from algaedb import algaeDB
 from algaetblcoreprocess import algaeTblCoreProcess
+from algaetblrecordstatus import algaeTblRecordStatus
 
 from slateapp import slateApp
 from refresolution import refResolution
@@ -48,7 +49,7 @@ class slateCreateSignatures:
         
         self.core_process = None # an instance of algaeTblCoreProcess if it's used
         self.resolution = refResolution()
-        self.debug = False
+        self.debug = args.debug
         
     def get_colored_filename(self, source_filename):
     #------------------------------------------------------------------------------
@@ -259,27 +260,27 @@ class slateCreateSignatures:
         #
         # if len(self.model_layer.data) > 0:
         if self.model_layer.data is not None:
-            print('Adding layer ' + signature_layer.filename + ' to the model.')
+            if self.debug: print('Adding layer ' + signature_layer.filename + ' to the model.')
             self.model_layer.data = self.model_layer.data + signature_layer.data.astype(np.float32)
             self.num_model_layers += 1
             
-            incremental_model = slateLayer()
-            incremental_model.create_zero_raster_from_layer(self.mask_layer, np.float32)
-            incremental_model.data = self.model_layer.data / self.num_model_layers
+            # incremental_model = slateLayer()
+            # incremental_model.create_zero_raster_from_layer(self.mask_layer, np.float32)
+            # incremental_model.data = self.model_layer.data / self.num_model_layers
             
             output_file = self.place.get_directory(resolution.folder) + self.place.get_abbreviation()
             output_file += '_sig_model_' + str(self.num_model_layers).zfill(3) + '_layers.tiff'
-            print('DEBUG: ' + output_file)
+            if self.debug: print('DEBUG: ' + output_file)
             
-            incremental_model.data[self.mask_layer.data == self.mask_layer.nodata_value] = slateApp.NODATA_FLOAT32
-            incremental_model.write_raster(output_file, 6, slateApp.NODATA_FLOAT32)
+            # incremental_model.data[self.mask_layer.data == self.mask_layer.nodata_value] = slateApp.NODATA_FLOAT32
+            # incremental_model.write_raster(output_file, 6, slateApp.NODATA_FLOAT32)
             
-            self.make_colored_raster(output_file, app.config.model_palette_file)
+            # self.make_colored_raster(output_file, app.config.model_palette_file)
             
             northwest_text = self.place.project.name + ' | ' + self.place.name + ' Signature Model'
             northeast_text = str(self.num_model_layers).zfill(3) + ' Layer(s)'
             
-            self.make_annotated_raster(output_file, layer, resolution, northwest_text, northeast_text)
+            # self.make_annotated_raster(output_file, layer, resolution, northwest_text, northeast_text)
             
         
     def create_signature_raster(self, signature, layer, resolution):
@@ -293,7 +294,7 @@ class slateCreateSignatures:
         signature_layer = slateLayer()
         if signature_layer.create_zero_raster_from_layer(self.mask_layer, np.float32):
             
-            if layer.geoprocess.data_type.name == 'Categorical':
+            if layer.geoprocess.data_distribution.name == 'Categorical':
                 signature_layer.data[layer.data == signature.numeric_val] = 1
             else:
                 #
@@ -309,33 +310,34 @@ class slateCreateSignatures:
                 else:
                     data_range = 0
                     
-                print('data_range = %r' % data_range)
+                if self.debug: print('data_range = %r' % data_range)
                 #
                 # similarity = 1 - (abs(signature - val) / range) when abs(signature - val) < range
                 # similarity = 0 when abs(signature - val) >= range
                 #
-                signature_layer.data = (1 - (abs(signature.numeric_val - layer.data) / data_range)).astype(np.float32)
-                signature_layer.data[abs(signature.numeric_val - layer.data) >= data_range] = 0
+                if data_range != 0:
+                    signature_layer.data = (1 - (abs(signature.numeric_val - layer.data) / data_range)).astype(np.float32)
+                    signature_layer.data[abs(signature.numeric_val - layer.data) >= data_range] = 0
+                else:
+                    slateApp.error_message('Zero range for layer ' + layer.geoprocess.name + '.')
                 
-                offset = 10
                 
-                val_p2 = layer.get_data_value(self.cell_coords[0] + offset, self.cell_coords[1] + offset)
-                if self.debug: print('Value at (%r, %r) = %r' % (self.cell_coords[0] + offset, self.cell_coords[1] + offset, val_p2))
-                
-                test_val = signature_layer.get_data_value(self.cell_coords[0], self.cell_coords[1])
-                if self.debug: print('Test val = %r, it should be 1.' % (test_val))
-                
-                second_val = 1 - (abs(signature.numeric_val - val_p2) / data_range)
-                
-                test_val = signature_layer.get_data_value(self.cell_coords[0] + offset, self.cell_coords[1] + offset)
-                if self.debug: print('Second test val = %r, it should not be %r.' % (test_val, second_val))
+                if self.debug:
+                    offset = 10
+                    val_p2 = layer.get_data_value(self.cell_coords[0] + offset, self.cell_coords[1] + offset)
+                    print('Value at (%r, %r) = %r' % (self.cell_coords[0] + offset, self.cell_coords[1] + offset, val_p2))
+                    test_val = signature_layer.get_data_value(self.cell_coords[0], self.cell_coords[1])
+                    print('Test val = %r, it should be 1.' % (test_val))
+                    second_val = 1 - (abs(signature.numeric_val - val_p2) / data_range)
+                    test_val = signature_layer.get_data_value(self.cell_coords[0] + offset, self.cell_coords[1] + offset)
+                    print('Second test val = %r, it should not be %r.' % (test_val, second_val))
                 
             #
             # ----- apply the mask layer
             #
             signature_layer.data[self.mask_layer.data == self.mask_layer.nodata_value] = slateApp.NODATA_FLOAT32
             
-            print(layer.filename)
+            if self.debug: print(layer.filename)
             
             #
             #
@@ -344,9 +346,10 @@ class slateCreateSignatures:
             output_file = self.place.get_directory(resolution.folder) + filename_parts[0]
             output_file += '_' + signature.place.get_abbreviation() + '_sig' + filename_parts[1]
             
-            print(output_file)
+            if self.debug: print(output_file)
             
-            signature_layer.write_raster(output_file, 6, slateApp.NODATA_FLOAT32) # 6 = gdal float32 code
+            # don't need to write signature layer
+            # signature_layer.write_raster(output_file, 6, slateApp.NODATA_FLOAT32) # 6 = gdal float32 code
             signature_layer.filename = output_file
             
             # self.make_colored_raster(output_file, app.config.model_palette_file)
@@ -365,10 +368,11 @@ class slateCreateSignatures:
         """
         val = layer.get_data_value(self.cell_coords[0], self.cell_coords[1])
         if val != None:
-            if layer.is_nodata(val):
-                print('Signature for %s is NoData.' % (layer.get_fully_pathed_filename()))
-            else:
-                print('Signature for %s is %r.' % (layer.get_fully_pathed_filename(), round(val, layer.geoprocess.num_decimals)))
+            if self.debug:
+                if layer.is_nodata(val):
+                    print('Signature for %s is NoData.' % (layer.get_fully_pathed_filename()))
+                else:
+                    print('Signature for %s is %r.' % (layer.get_fully_pathed_filename(), round(val, layer.geoprocess.num_decimals)))
             #
             #
             #
@@ -404,7 +408,7 @@ class slateCreateSignatures:
                 # ----- exclude overlay layers
                 #       TODO: Make a less hard-coded way to do this.
                 #
-                if l.geoprocess.data_type.name != 'Overlay':
+                if l.geoprocess.data_distribution.name != 'Overlay':
                     # print('Creating signatures for layer %s.' % l.filename)
                     l.read_data(True) # metadata only
                     if l.ok_to_use(self.study_area, self.mask_layer, l):
@@ -413,6 +417,11 @@ class slateCreateSignatures:
                         num_used += 1
                     #if num_used >= self.args.testing_max_layers:
                     #    break
+            #
+            #
+            #
+            if self.args.build_model and self.model_layer != None:
+                print('DEBUG: Writing model with ' + str(self.num_model_layers) + ' layer(s).')
                     
     def create(self, place_rowid_fk):
     #------------------------------------------------------------------------------
