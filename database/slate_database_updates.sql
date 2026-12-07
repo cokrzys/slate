@@ -11,11 +11,11 @@
 
 */
 
--- 2026.10.12
+-- 2026.12.06
 
 ALTER TABLE sp.geoprocess ADD COLUMN record_status_rowid_fk INTEGER REFERENCES ref.record_status DEFAULT algae_active_rowid();
 UPDATE sp.geoprocess SET record_status_rowid_fk = algae_active_rowid();
 ALTER TABLE sp.geoprocess ALTER COLUMN record_status_rowid_fk SET NOT NULL;
 
-CREATE OR REPLACE FUNCTION slate_app_database_version() RETURNS varchar LANGUAGE SQL AS
+CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
   $$ SELECT CAST('2026.12.06' AS VARCHAR); $$;

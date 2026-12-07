@@ -100,6 +100,8 @@ if args.debug: print(strike_field)
 #
 w = shapefile.Writer(args.output_shapefile, shapefile.POLYLINE)
 w.fields = r.fields
+# w.field('norm_stk', 'N', size=5, decimal=0)
+# w.null()
     
 num = 0
 for shaperec in r.iterShapeRecords():
