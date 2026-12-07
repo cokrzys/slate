@@ -73,7 +73,7 @@ class slateFolder
       unset($files[array_search('.', $files, true)]);
       unset($files[array_search('..', $files, true)]);
       
-      if (sizeof($files) > 2)
+      if (sizeof($files) > 0)
       {
         echo sizeof($files), ' file(s) in ', $folder, '<p />';
         //

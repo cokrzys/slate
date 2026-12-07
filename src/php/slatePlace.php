@@ -155,6 +155,11 @@ class slatePlace extends algaeTblNamedObjectBase
     $places_layer->sql = 'SELECT rowid, name, ST_Transform(location::geometry, 4326) AS geom FROM sp.place';
     $map->addLayer($places_layer);
     
+    $is_model_filename = algaeCore::getFullPath($this->getDirectory(), 'wn_hasbrouck_mountain_camp_is_model_rs_26911_r1km.tiff');
+    echo 'DEBUG: ', $is_model_filename, '<p />';
+    
+    $map->addRasterLayer($is_model_filename, 'is_model', 'is_model', 1, $study_area->srid_fk, 70);
+    
     $map->endMapFile();
     $map->show();
     echo '</div>';

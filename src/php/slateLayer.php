@@ -426,8 +426,10 @@ class slateLayer extends algaeTblBase
     $study_area->readRowFromDatabaseWithProjectRowid($app->getCurrentProjectRowid());
     $study_area->setMapBounds($map);
     $map->startMapFile();
+    
     $name = pathinfo($this->filename, PATHINFO_FILENAME);
     $map->addRasterLayer($this->getFullyPathedRasterForWebMap(), $name, $name, 1, $study_area->srid_fk, 70);
+    
     $study_area->addToMap($map);
     
     $places_layer = new algaeMapLayerPostGIS('Places', 'places', 1, 4326);

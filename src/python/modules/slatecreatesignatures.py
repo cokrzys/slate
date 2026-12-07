@@ -14,6 +14,7 @@ import os
 import math
 import subprocess
 import datetime
+import string
 
 import numpy as np
 
@@ -301,9 +302,9 @@ class slateCreateSignatures:
                 #
                 #
                 data_range = None
-                if layer.sig_lower_cutoff != None and layer.sig_upper_cutoff != None:
+                if layer.sig_lower_cutoff != None and layer.sig_upper_cutoff != None and layer.sig_lower_cutoff != layer.sig_upper_cutoff:
                     data_range = float(layer.sig_upper_cutoff - layer.sig_lower_cutoff)
-                elif layer.data_q3 != None and layer.data_q1 != None:
+                elif layer.data_q3 != None and layer.data_q1 != None and layer.data_q3 != layer.data_q1:
                     data_range = float(layer.data_q3 - layer.data_q1)
                 elif layer.data_min != None and layer.data_max != None:
                     data_range = float(layer.data_min - layer.data_max)
@@ -389,6 +390,26 @@ class slateCreateSignatures:
             if self.args.build_model:
                 self.create_signature_raster(sig, layer, resolution)
             
+    def format_filename(self, s):
+    #------------------------------------------------------------------------------
+        valid_chars = "-_.() %s%s" % (string.ascii_letters, string.digits)
+        filename = ''.join(c for c in s if c in valid_chars)
+        filename = filename.replace(' ', '_')
+        filename = filename.replace('__', '_')
+        filename = filename.lower()
+        filename = filename.strip('_')
+        return filename
+    
+    def get_model_filename(self, resolution):
+    #------------------------------------------------------------------------------
+        # dir = self.place.get_directory(resolution.folder)
+        # print('DEBUG: Output directory = ' + dir)
+        filename = self.place.project.abbreviation + '_'
+        filename += self.format_filename(self.place.name)
+        filename += '_is_model_rs_' + str(self.study_area.srid_fk)
+        filename += '_' + resolution.folder + '.tiff'
+        print(filename)
+        return filename
         
     def loop_through_layers(self, resolution):
     #------------------------------------------------------------------------------
@@ -422,6 +443,16 @@ class slateCreateSignatures:
             #
             if self.args.build_model and self.model_layer != None:
                 print('DEBUG: Writing model with ' + str(self.num_model_layers) + ' layer(s).')
+                dir = self.place.get_directory(resolution.folder)
+                print('DEBUG: Output directory = ' + dir)
+                print(self.format_filename(self.place.name))
+                f = self.get_model_filename(resolution)
+                
+                output_file = os.path.join(dir, f)
+                print(output_file)
+                
+                self.model_layer.data = self.model_layer.data / self.num_model_layers
+                self.model_layer.write_raster(output_file, 6, slateApp.NODATA_FLOAT32)
                     
     def create(self, place_rowid_fk):
     #------------------------------------------------------------------------------
