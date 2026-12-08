@@ -703,8 +703,8 @@
     "columns":
     [
       {
-        "name": "place_set_rowid_fk",
-        "variableName": "place_set.rowid",
+        "name": "standard_query_rowid_fk",
+        "variableName": "standard_query.rowid",
         "required": true,
         "uniqueKey": true,
         "canUpdate": false
@@ -731,31 +731,6 @@
       {
         "name": "total_quantity",
         "required": true
-      }
-    ]
-  },
-  {
-    "tableName": "sp.relationship_data",
-    "parentTableName": "algae.data_value_base",
-    "comment": "Data values associated with a relationship.",
-    "source": "slate",
-    "phpClass": "slateRelationshipData",
-    "pythonClass": "slateRelationshipData",
-    "columns":
-    [
-      {
-        "name": "relationship_rowid_fk",
-        "variableName": "relationship.rowid",
-        "canUpdate": false,
-        "required": true,
-        "uniqueKey": true
-      },
-      {
-        "name": "field_rowid_fk",
-        "variableName": "field.rowid",
-        "canUpdate": false,
-        "required": true,
-        "uniqueKey": true
       }
     ]
   },

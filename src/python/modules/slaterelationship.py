@@ -22,10 +22,11 @@ from algaeapp import algaeApp
 from algaedb import algaeDB
 from algaetblbase import algaeTblBase
 from algaetblfield import algaeTblField
+from algaetblcorestandardquery import algaeTblCoreStandardQuery
+
 
 from slateapp import slateApp
 from slatelayer import slateLayer
-from slateplaceset import slatePlaceSet
 
 class slateRelationship(algaeTblBase):
     
@@ -50,7 +51,7 @@ class slateRelationship(algaeTblBase):
         self.total_cells = 0
         self.total_signatures = 0
         self.total_quantity = 0
-        self.place_set = slatePlaceSet()
+        self.standard_query = algaeTblCoreStandardQuery()
         self.layer = slateLayer()
         self.field = algaeTblField()
         self.debug = False

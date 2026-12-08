@@ -377,18 +377,19 @@ class slateCreateSignatures:
             #
             #
             #
-            sig = slateSignature()
-            # sig.place.rowid = self.place.rowid
-            sig.place = self.place # TODO: Does this copy everything SEEMS NOT
-            sig.place.rowid = self.place.rowid
-            sig.layer.rowid = layer.rowid
-            sig.numeric_val = float(val)
-            sig.write(self.db)
-            #
-            # ----- build model
-            #
-            if self.args.build_model:
-                self.create_signature_raster(sig, layer, resolution)
+            if not layer.is_nodata(val):
+                sig = slateSignature()
+                # sig.place.rowid = self.place.rowid
+                sig.place = self.place # TODO: Does this copy everything SEEMS NOT
+                sig.place.rowid = self.place.rowid
+                sig.layer.rowid = layer.rowid
+                sig.numeric_val = float(val)
+                sig.write(self.db)
+                #
+                # ----- build model
+                #
+                if self.args.build_model:
+                    self.create_signature_raster(sig, layer, resolution)
             
     def format_filename(self, s):
     #------------------------------------------------------------------------------

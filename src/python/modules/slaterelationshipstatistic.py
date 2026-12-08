@@ -114,12 +114,13 @@ class slateRelationshipStatistic(algaeTblBase):
             self.cells_pct = max_cells_pct
             self.bin_min = self.relationship.bin_data[max_index][slateRelationship.MIN]
             self.bin_max = self.relationship.bin_data[max_index][slateRelationship.MAX]
-            print('---')
-            print('Relationship type ' + relationship_type)
-            print(statistic + ' = ' + str(max_stat))
-            print('Reverse %r' % reverse)
-            print('Bin min %r max %r' % 
-                  (self.relationship.bin_data[max_index][slateRelationship.MIN], self.relationship.bin_data[max_index][slateRelationship.MAX]))
+            if self.debug:
+                print('---')
+                print('Relationship type ' + relationship_type)
+                print(statistic + ' = ' + str(max_stat))
+                print('Reverse %r' % reverse)
+                print('Bin min %r max %r' % 
+                      (self.relationship.bin_data[max_index][slateRelationship.MIN], self.relationship.bin_data[max_index][slateRelationship.MAX]))
             #
             #
             #

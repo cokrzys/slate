@@ -20,6 +20,10 @@
   2026.11.28 | Added sp.field_set.
   2026.12.01 | Added html_color to sp.map.
   2026.12.06 | Added record status to sp.geoprocess.
+  2026.12.07 | Removed sp.place_set and references.
+               Removed sp.relationship_data.
+               Added standard_query_rowid_fk to sp.relationship.
+               Added sp.relationship_statistic.
 
 */
 
@@ -32,7 +36,7 @@ SET client_min_messages TO WARNING;
 -- function to get the version
 --
 CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
-  $$ SELECT CAST('2026.12.06' AS VARCHAR); $$;
+  $$ SELECT CAST('2026.12.07' AS VARCHAR); $$;
   
 --
 -- add PostGIS support
@@ -728,7 +732,7 @@ CREATE SEQUENCE sp.relationship_rowid START 1;
 CREATE TABLE sp.relationship
 (
   rowid INTEGER PRIMARY KEY DEFAULT nextval('sp.relationship_rowid'),
-  place_set_rowid_fk INTEGER NOT NULL REFERENCES sp.place_set,
+  standard_query_rowid_fk INTEGER NOT NULL REFERENCES core.standard_query,
   layer_rowid_fk INTEGER NOT NULL REFERENCES sp.layer,
   field_rowid_fk INTEGER REFERENCES ref.field,
   total_cells BIGINT NOT NULL,
@@ -737,34 +741,42 @@ CREATE TABLE sp.relationship
   bin_data NUMERIC[][],
   timestamp_loaded_utc TIMESTAMP NOT NULL DEFAULT current_timestamp,
   timestamp_modified_utc TIMESTAMP NOT NULL DEFAULT current_timestamp,
-  UNIQUE(place_set_rowid_fk, layer_rowid_fk)
+  UNIQUE(standard_query_rowid_fk, layer_rowid_fk)
 );
 CREATE TRIGGER update_modified BEFORE UPDATE
   ON sp.relationship FOR EACH ROW EXECUTE PROCEDURE
   algae_update_modified_column();
   
 --
--- sp.relationship_data
+-- sp.relationship_statistic
+-- 
+-- Should the item count or quantity distinction be at the relationship level ?
 --
-DROP TABLE IF EXISTS sp.relationship_data;
-DROP SEQUENCE IF EXISTS sp.relationship_data_rowid;
-CREATE SEQUENCE sp.relationship_data_rowid START 1;
-CREATE TABLE sp.relationship_data
+DROP TABLE IF EXISTS sp.relationship_statistic;
+DROP SEQUENCE IF EXISTS sp.relationship_statistic_rowid;
+CREATE SEQUENCE sp.relationship_statistic_rowid START 1;
+CREATE TABLE sp.relationship_statistic
 (
-  rowid INTEGER PRIMARY KEY DEFAULT nextval('sp.relationship_data_rowid'),
+  rowid INTEGER PRIMARY KEY DEFAULT nextval('sp.relationship_statistic_rowid'),
   relationship_rowid_fk INTEGER NOT NULL REFERENCES sp.relationship,
-  field_rowid_fk INTEGER NOT NULL REFERENCES ref.field,
-  text_val VARCHAR,
-  numeric_val NUMERIC,
-  integer_val BIGINT,
-  datetime_val TIMESTAMP,
+  name VARCHAR NOT NULL,
+  distribution VARCHAR NOT NULL,
+  amount_type VARCHAR NOT NULL,
+  val NUMERIC NOT NULL,
+  bin_index BIGINT,
+  bin_min NUMERIC,
+  bin_max NUMERIC,
+  amount NUMERIC,
+  cells NUMERIC,
+  amount_pct NUMERIC,
+  cells_pct NUMERIC,
   description VARCHAR,
   timestamp_loaded_utc TIMESTAMP NOT NULL DEFAULT current_timestamp,
   timestamp_modified_utc TIMESTAMP NOT NULL DEFAULT current_timestamp,
-  UNIQUE(relationship_rowid_fk, field_rowid_fk)
+  UNIQUE(relationship_rowid_fk, name, distribution, amount_type)
 );
 CREATE TRIGGER update_modified BEFORE UPDATE
-  ON sp.relationship_data FOR EACH ROW EXECUTE PROCEDURE
+  ON sp.relationship_statistic FOR EACH ROW EXECUTE PROCEDURE
   algae_update_modified_column();
   
 --

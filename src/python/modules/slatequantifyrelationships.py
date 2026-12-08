@@ -23,11 +23,12 @@ from algaeapp import algaeApp
 from algaedb import algaeDB
 from algaetblfield import algaeTblField
 from algaetblcoreprocess import algaeTblCoreProcess
+from algaetblcorestandardquery import algaeTblCoreStandardQuery
 
 from slateapp import slateApp
 from refresolution import refResolution
+from slateproject import slateProject
 from slateplace import slatePlace
-from slateplaceset import slatePlaceSet
 from slatelayer import slateLayer
 from slaterelationship import slateRelationship
 from slaterelationshipstatistic import slateRelationshipStatistic
@@ -42,20 +43,21 @@ class slateQuantifyRelationships:
         self.db = db
         self.args = args
         self.core_process = None # an instance of algaeTblCoreProcess if it's used
+        self.project = slateProject()
         self.resolution = refResolution()
         self.debug = False
         
-    def read_signatures(self, layer, place_set):
+    def read_signatures(self, layer, standard_query):
     #------------------------------------------------------------------------------
         """
         """
-        print(inspect.currentframe().f_code.co_name)
+        # print(inspect.currentframe().f_code.co_name)
         sql = u"""SELECT s.place_rowid_fk, s.numeric_val
                 FROM sp.signature s
                 INNER JOIN sp.layer l ON s.layer_rowid_fk = l.rowid
                 WHERE s.layer_rowid_fk = %(layer_rowid_fk)s AND l.resolution_rowid_fk = %(resolution_rowid_fk)s
                   AND s.place_rowid_fk IN ("""
-        sql += place_set.sql + ")"
+        sql += standard_query.sql + ")"
         parms = {'layer_rowid_fk': layer.rowid, 'resolution_rowid_fk': self.resolution.rowid}
         #
         # ----- if optional field_rowid_fk read data from a value field as well
@@ -76,13 +78,13 @@ class slateQuantifyRelationships:
         return self.db.get_all(sql, parms)
         
         
-    def process_layer(self, rowid, place_set):
+    def process_layer(self, rowid, standard_query):
     #------------------------------------------------------------------------------
         """
         """
         rel = slateRelationship()
         rel.debug = self.debug    
-        rel.place_set = place_set
+        rel.standard_query = standard_query
         #
         # ----- add quantity field rowid if specified
         #
@@ -100,66 +102,70 @@ class slateQuantifyRelationships:
                 #
                 #
                 #
-                signature_data = self.read_signatures(rel.layer, place_set)
-                print('%r signature(s) loaded.' % len(signature_data))
-                if len(signature_data) > 0:
-                    for row in signature_data:
-                        if len(row) == 3:
-                            if self.debug: print('Adding sig %r and quantity %r' % (row[1], row[2]))
-                            rel.add_data_to_bin(row[1], row[2])
-                        else:
-                            rel.add_data_to_bin(row[1])
+                signature_data = self.read_signatures(rel.layer, standard_query)
+                if signature_data != None:
+                    if self.debug: print('%r signature(s) loaded.' % len(signature_data))
+                    if len(signature_data) > 0:
+                        for row in signature_data:
+                            if len(row) == 3:
+                                if self.debug: print('Adding sig %r and quantity %r' % (row[1], row[2]))
+                                rel.add_data_to_bin(row[1], row[2])
+                            else:
+                                rel.add_data_to_bin(row[1])
+                                
+                        if rel.write(self.db):
+                            rel.write_bin_data(self.db)
                             
-                    if rel.write(self.db):
-                        rel.write_bin_data(self.db)
                         
-                    
-                    rs = slateRelationshipStatistic()
-                    rs.relationship = rel
-                    
-                    rs.calc_cumulative(slateRelationship.SIGNATURES, slateRelationship.CONTRAST, False)
-                    rs.write(self.db)
-                    rs.calc_cumulative(slateRelationship.QUANTITY, slateRelationship.CONTRAST, False)
-                    rs.write(self.db)
-                    rs.calc_cumulative(slateRelationship.SIGNATURES, slateRelationship.PCT_RATIO, False)
-                    rs.write(self.db)
-                    rs.calc_cumulative(slateRelationship.QUANTITY, slateRelationship.PCT_RATIO, False)
-                    rs.write(self.db)
-                    
-                    rs.calc_cumulative(slateRelationship.SIGNATURES, slateRelationship.CONTRAST, True)
-                    rs.write(self.db)
-                    rs.calc_cumulative(slateRelationship.QUANTITY, slateRelationship.CONTRAST, True)
-                    rs.write(self.db)
-                    rs.calc_cumulative(slateRelationship.SIGNATURES, slateRelationship.PCT_RATIO, True)
-                    rs.write(self.db)
-                    rs.calc_cumulative(slateRelationship.QUANTITY, slateRelationship.PCT_RATIO, True)
-                    rs.write(self.db)
-                    #
-                    #
-                    #
-                    # rel.calc_cumulative_relationship(slateRelationship.SIGNATURES, slateRelationship.CONTRAST, False)
-                    # rel.calc_cumulative_relationship(slateRelationship.QUANTITY, slateRelationship.PCT_RATIO, False)
-                    
-                    print('----- Reverse -----')
-                    # rel.calc_cumulative_relationship(slateRelationship.SIGNATURES, slateRelationship.CONTRAST, True)
-                    # rel.calc_cumulative_relationship(slateRelationship.SIGNATURES, slateRelationship.PCT_RATIO, True)
-                    # rel.calc_cumulative_relationship(slateRelationship.QUANTITY, slateRelationship.CONTRAST, True)
-                    # rel.calc_cumulative_relationship(slateRelationship.QUANTITY, slateRelationship.PCT_RATIO, True)
-
-                    # rel.calc_cumulative_relationship(slateRelationship.QUANTITY_SUM, slateRelationship.CONTRAST, False)
+                        rs = slateRelationshipStatistic()
+                        rs.relationship = rel
+                        
+                        rs.calc_cumulative(slateRelationship.SIGNATURES, slateRelationship.CONTRAST, False)
+                        rs.write(self.db)
+                        rs.calc_cumulative(slateRelationship.QUANTITY, slateRelationship.CONTRAST, False)
+                        rs.write(self.db)
+                        rs.calc_cumulative(slateRelationship.SIGNATURES, slateRelationship.PCT_RATIO, False)
+                        rs.write(self.db)
+                        rs.calc_cumulative(slateRelationship.QUANTITY, slateRelationship.PCT_RATIO, False)
+                        rs.write(self.db)
+                        
+                        rs.calc_cumulative(slateRelationship.SIGNATURES, slateRelationship.CONTRAST, True)
+                        rs.write(self.db)
+                        rs.calc_cumulative(slateRelationship.QUANTITY, slateRelationship.CONTRAST, True)
+                        rs.write(self.db)
+                        rs.calc_cumulative(slateRelationship.SIGNATURES, slateRelationship.PCT_RATIO, True)
+                        rs.write(self.db)
+                        rs.calc_cumulative(slateRelationship.QUANTITY, slateRelationship.PCT_RATIO, True)
+                        rs.write(self.db)
+                        #
+                        #
+                        #
+                        # rel.calc_cumulative_relationship(slateRelationship.SIGNATURES, slateRelationship.CONTRAST, False)
+                        # rel.calc_cumulative_relationship(slateRelationship.QUANTITY, slateRelationship.PCT_RATIO, False)
+                        
+                        # print('----- Reverse -----')
+                        # rel.calc_cumulative_relationship(slateRelationship.SIGNATURES, slateRelationship.CONTRAST, True)
+                        # rel.calc_cumulative_relationship(slateRelationship.SIGNATURES, slateRelationship.PCT_RATIO, True)
+                        # rel.calc_cumulative_relationship(slateRelationship.QUANTITY, slateRelationship.CONTRAST, True)
+                        # rel.calc_cumulative_relationship(slateRelationship.QUANTITY, slateRelationship.PCT_RATIO, True)
+    
+                        # rel.calc_cumulative_relationship(slateRelationship.QUANTITY_SUM, slateRelationship.CONTRAST, False)
+                else:
+                    algaeApp.error_message('Signatures not found for layer ' + rel.layer.geoprocess.name + '.')
             else:
                 algaeApp.error_message('Histogram not found for layer ' + rel.layer.geoprocess.name + '.')
         
-    def loop_through_layers(self, place_set):
+    def loop_through_layers(self, standard_query):
     #------------------------------------------------------------------------------
         """
         """
         l = slateLayer()
-        rowids_array = l.get_layers_for_project(self.db, place_set.project.rowid, self.resolution.rowid)
+        rowids_array = l.get_layers_for_project(self.db, self.project.rowid, self.resolution.rowid)
         if rowids_array != None and len(rowids_array) > 0:
+            print(str(len(rowids_array)) + ' layer(s).')
             num_checked = 0
             for rowid in rowids_array:
-                self.process_layer(rowid, place_set)
+                self.process_layer(rowid, standard_query)
                 num_checked += 1
                 if self.args.max_to_run != None and num_checked >= self.args.max_to_run:
                     break
@@ -169,6 +175,15 @@ class slateQuantifyRelationships:
         """
         """
         self.debug = self.args.debug
+        #
+        # ----- read project
+        #
+        self.project.read_row_from_database_with_rowid(self.db, self.args.project_rowid_fk)
+        if self.project.name != None:
+            print('Quantifying relationships for ' + self.project.name + '.')
+        else:
+            algaeApp.error_message('Project not setup.')
+            return
         #
         # ----- read resolution
         #
@@ -181,14 +196,14 @@ class slateQuantifyRelationships:
         #
         #
         #
-        ps = slatePlaceSet()
-        ps.read_row_from_database_with_rowid(self.db, self.args.place_set_rowid_fk)
-        if ps.rowid != None:
-            if self.debug: print(ps.sql)
+        sq = algaeTblCoreStandardQuery()
+        sq.read_row_from_database_with_rowid(self.db, self.args.standard_query_rowid_fk)
+        if sq.rowid != None:
+            if self.debug: print(sq.sql)
             if self.args.layer_rowid_fk == None:
-                self.loop_through_layers(ps)
+                self.loop_through_layers(sq)
             else:
-                self.process_layer(self.args.layer_rowid_fk, ps)
+                self.process_layer(self.args.layer_rowid_fk, sq)
         else:
             algaeApp.error_message('Problem reading place set.')
         

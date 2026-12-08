@@ -19,3 +19,10 @@ ALTER TABLE sp.geoprocess ALTER COLUMN record_status_rowid_fk SET NOT NULL;
 
 CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
   $$ SELECT CAST('2026.12.06' AS VARCHAR); $$;
+  
+-- 2026.12.07
+
+  -- Delete and make new verisons of sp.relationship and everything associated.
+  
+  CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
+  $$ SELECT CAST('2026.12.07' AS VARCHAR); $$;

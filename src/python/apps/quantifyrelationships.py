@@ -36,7 +36,8 @@ import argparse
 # ----- setup command line arguments
 #
 parser = argparse.ArgumentParser(description='Quantify relationships between places and layers.')
-parser.add_argument("--place_set_rowid_fk", type=int, required=True, help="Rowid of a place set.")
+parser.add_argument("--project_rowid_fk", type=int, required=True, help="Project rowid.")
+parser.add_argument("--standard_query_rowid_fk", type=int, required=True, help="Rowid of a query from the standard queries table that selects rowids for a set of places.")
 parser.add_argument("--field_rowid_fk", type=int, help="Optional rowid of a value field to check value relationships.", default=None)
 parser.add_argument("--layer_rowid_fk", type=int, help="Optional rowid of a specific layer to run.", default=None)
 parser.add_argument("--resolution_rowid_fk", type=int, required=True, help="Rowid of resolution from ref.resolution.")
