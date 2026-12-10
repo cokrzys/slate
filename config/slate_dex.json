@@ -548,6 +548,9 @@
         "unique": true
       },
       {
+        "name": "signature_model_basename"
+      },
+      {
         "name": "latitude",
         "altReadSQL": "ST_Y({table_name}.location::geometry) AS latitude",
         "canInsert": false,

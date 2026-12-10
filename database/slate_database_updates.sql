@@ -22,7 +22,14 @@ CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL
   
 -- 2026.12.07
 
-  -- Delete and make new verisons of sp.relationship and everything associated.
+-- Delete and make new verisons of sp.relationship and everything associated.
   
-  CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
+CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
   $$ SELECT CAST('2026.12.07' AS VARCHAR); $$;
+  
+-- 2026.12.08
+
+ALTER TABLE sp.place ADD COLUMN signature_model_basename VARCHAR;
+  
+CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
+  $$ SELECT CAST('2026.12.08' AS VARCHAR); $$;

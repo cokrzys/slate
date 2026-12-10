@@ -18,6 +18,7 @@ class slatePlace extends algaeTblNamedObjectBase
   public $abbreviation;
   public $latitude;
   public $longitude;
+  public $signature_model_basename;
   
   /**
    * Constructor.
@@ -46,6 +47,7 @@ class slatePlace extends algaeTblNamedObjectBase
     $this->latitude = null;
     $this->longitude = null;
     $this->abbreviation = null;
+    $this->signature_model_basename = null;
   }
   
   public function getDirectory()
@@ -106,6 +108,7 @@ class slatePlace extends algaeTblNamedObjectBase
   {
     algaeTable::writeTwoColumns('Project', $this->project->getHomepageLink(), False);
     algaeTable::writeTwoColumns('Abbreviation', $this->abbreviation);
+    algaeTable::writeTwoColumns('Model Basename', $this->signature_model_basename);
     algaeTable::writeTwoColumns('Folder', $this->getDirectory());
     algaeTable::writeTwoColumns('Latitude', $this->latitude);
     algaeTable::writeTwoColumns('Longitude', $this->longitude);

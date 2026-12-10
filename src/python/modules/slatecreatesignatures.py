@@ -30,6 +30,7 @@ from slateplace import slatePlace
 from slatestudyarea import slateStudyArea
 from slatelayer import slateLayer
 from slatesignature import slateSignature
+from lxml.ElementInclude import include
 
 class slateCreateSignatures:
     
@@ -390,25 +391,18 @@ class slateCreateSignatures:
                 #
                 if self.args.build_model:
                     self.create_signature_raster(sig, layer, resolution)
-            
-    def format_filename(self, s):
-    #------------------------------------------------------------------------------
-        valid_chars = "-_.() %s%s" % (string.ascii_letters, string.digits)
-        filename = ''.join(c for c in s if c in valid_chars)
-        filename = filename.replace(' ', '_')
-        filename = filename.replace('__', '_')
-        filename = filename.lower()
-        filename = filename.strip('_')
-        return filename
     
-    def get_model_filename(self, resolution):
-    #------------------------------------------------------------------------------
+    def get_model_filename(self, resolution, include_res_ext = True):
+    # ------------------------------------------------------------------------------
+        """
+        Get filename for individual signatures model.
+        """
         # dir = self.place.get_directory(resolution.folder)
         # print('DEBUG: Output directory = ' + dir)
         filename = self.place.project.abbreviation + '_'
-        filename += self.format_filename(self.place.name)
+        filename += algaeCore.get_valid_filename(self.place.name)
         filename += '_is_model_rs_' + str(self.study_area.srid_fk)
-        filename += '_' + resolution.folder + '.tiff'
+        if include_res_ext: filename += '_' + resolution.folder + '.tiff'
         print(filename)
         return filename
         
@@ -446,7 +440,6 @@ class slateCreateSignatures:
                 print('DEBUG: Writing model with ' + str(self.num_model_layers) + ' layer(s).')
                 dir = self.place.get_directory(resolution.folder)
                 print('DEBUG: Output directory = ' + dir)
-                print(self.format_filename(self.place.name))
                 f = self.get_model_filename(resolution)
                 
                 output_file = os.path.join(dir, f)
@@ -454,6 +447,9 @@ class slateCreateSignatures:
                 
                 self.model_layer.data = self.model_layer.data / self.num_model_layers
                 self.model_layer.write_raster(output_file, 6, slateApp.NODATA_FLOAT32)
+                
+                self.place.signature_model_basename = self.get_model_filename(resolution, False)
+                self.place.update(self.db)
                     
     def create(self, place_rowid_fk):
     #------------------------------------------------------------------------------

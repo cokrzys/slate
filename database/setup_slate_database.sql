@@ -24,6 +24,7 @@
                Removed sp.relationship_data.
                Added standard_query_rowid_fk to sp.relationship.
                Added sp.relationship_statistic.
+  2026.12.08 | Added signature_model_basename to sp.place.
 
 */
 
@@ -36,7 +37,7 @@ SET client_min_messages TO WARNING;
 -- function to get the version
 --
 CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
-  $$ SELECT CAST('2026.12.07' AS VARCHAR); $$;
+  $$ SELECT CAST('2026.12.08' AS VARCHAR); $$;
   
 --
 -- add PostGIS support
@@ -494,6 +495,7 @@ CREATE TABLE sp.place
   name VARCHAR NOT NULL UNIQUE,
   html_color VARCHAR NOT NULL DEFAULT algae_default_color(),
   abbreviation VARCHAR,
+  signature_model_basename VARCHAR,
   location GEOGRAPHY(Point, 4326),
   description VARCHAR,
   timestamp_loaded_utc TIMESTAMP NOT NULL DEFAULT current_timestamp,
