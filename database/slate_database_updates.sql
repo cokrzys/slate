@@ -33,3 +33,13 @@ ALTER TABLE sp.place ADD COLUMN signature_model_basename VARCHAR;
   
 CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
   $$ SELECT CAST('2026.12.08' AS VARCHAR); $$;
+  
+-- 2026.12.10
+
+ALTER TABLE sp.study_area ADD COLUMN default_place_set_rowid_fk INTEGER REFERENCES core.standard_query;
+  
+CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
+  $$ SELECT CAST('2026.12.10' AS VARCHAR); $$;
+  
+  
+  

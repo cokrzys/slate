@@ -312,6 +312,10 @@
         "variableName": "place.rowid"
       },
       {
+        "name": "default_place_set_rowid_fk",
+        "variableName": "default_place_set.rowid"
+      },
+      {
         "name": "coord_system_name",
         "canInsert": false,
         "canUpdate": false,

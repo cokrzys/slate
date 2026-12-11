@@ -25,6 +25,7 @@
                Added standard_query_rowid_fk to sp.relationship.
                Added sp.relationship_statistic.
   2026.12.08 | Added signature_model_basename to sp.place.
+  2026.12.10 | Added default place set to sp.study_area.
 
 */
 
@@ -37,7 +38,7 @@ SET client_min_messages TO WARNING;
 -- function to get the version
 --
 CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
-  $$ SELECT CAST('2026.12.08' AS VARCHAR); $$;
+  $$ SELECT CAST('2026.12.10' AS VARCHAR); $$;
   
 --
 -- add PostGIS support
@@ -655,6 +656,7 @@ CREATE TABLE sp.study_area
   srid_fk INTEGER NOT NULL REFERENCES spatial_ref_sys,
   geoprocess_rowid_fk INTEGER REFERENCES sp.geoprocess,
   place_rowid_fk INTEGER REFERENCES sp.place,
+  default_place_set_rowid_fk INTEGER REFERENCES core.standard_query,
   min_x NUMERIC NOT NULL,
   min_y NUMERIC NOT NULL,
   max_x NUMERIC NOT NULL,

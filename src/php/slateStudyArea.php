@@ -29,6 +29,7 @@ class slateStudyArea extends algaeTblBase
   public $max_long;
   public $geoprocess;
   public $place;
+  public $default_place_set;
   
   /**
    * Constructor.
@@ -55,6 +56,7 @@ class slateStudyArea extends algaeTblBase
     $this->source_file = new slateSourceFile();
     $this->geoprocess = new slateGeoProcess();
     $this->place = new slatePlace();
+    $this->default_place_set = new algaeTblCoreStandardQuery();
     $this->min_x = null;
     $this->max_x = null;
     $this->min_y = null;
@@ -121,6 +123,8 @@ class slateStudyArea extends algaeTblBase
         $this->post_control_data();
         $this->project->rowid = algaeForm::cleanInput($_POST['project_rowid_fk']);
         $this->project->read_row_from_database_with_rowid($this->project->rowid);
+        $this->default_place_set->rowid = algaeForm::cleanInput($_POST['place_set_rowid']);
+        $this->default_place_set->read_row_from_database_with_rowid($this->default_place_set->rowid);
         if (isset($_REQUEST['rowid']))
         {
           if ($this->ok_to_update())
@@ -209,14 +213,22 @@ class slateStudyArea extends algaeTblBase
         $app->getPageLink('browse_coordinate_systems.php', 'Coordinate Systems', algaeAccess::ROLE_READ, $app->config->app_name, '', True),
         False);
       //
+      // ----- default place set
+      //
+      algaeTable::writeTwoColumns('Default Place Set: ',
+        algaeTblCoreStandardQuery::selectForApplication('PlaceSet', 'place_set_rowid',
+          $this->default_place_set->name, False, 500), False);
+      //
       // ----- reference place
       //
+      /*
       $sql = "SELECT name, rowid
               FROM sp.place
               WHERE project_rowid_fk = $1";
       $sql = str_replace('$1', $this->project->rowid, $sql);
       algaeTable::writeTwoColumns('Reference Place', algaeForm::selectWithSQL($sql, 
         $this->get_control_id('place_rowid_fk'), $this->place->name), False);
+      */
       algaeTable::end();
       //
       // ----- 
@@ -372,7 +384,8 @@ class slateStudyArea extends algaeTblBase
     algaeTable::writeTwoColumns('Coordinate System', $this->coord_system_name);
     algaeTable::writeTwoColumns('Shapefile', $this->source_file->getHomepageLink($this->source_file->filename), False);
     algaeTable::writeTwoColumns('Mask', $this->geoprocess->getHomepageLink(), False);
-    algaeTable::writeTwoColumns('Reference Place', $this->place->getHomepageLink(), False);
+    algaeTable::writeTwoColumns('Default Place Set', $this->default_place_set->getHomepageLink(), False);
+    // algaeTable::writeTwoColumns('Reference Place', $this->place->getHomepageLink(), False);
     algaeTable::writeTwoColumns('X Min | Max', algaeCore::getFormattedNumber($this->min_x, 0) . ' | ' . algaeCore::getFormattedNumber($this->max_x, 0));
     algaeTable::writeTwoColumns('Y Min | Max', algaeCore::getFormattedNumber($this->min_y, 0) . ' | ' . algaeCore::getFormattedNumber($this->max_y, 0));
     algaeTable::writeTwoColumns('Resolution', $this->resolution->getHomepageLink(), False);
