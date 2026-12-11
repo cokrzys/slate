@@ -114,6 +114,49 @@ class slatePlace extends algaeTblNamedObjectBase
     algaeTable::writeTwoColumns('Longitude', $this->longitude);
   }
   
+  protected function getModelFilename()
+  // --------------------------------------------------------------------------
+  {
+    $filename = null;
+    global $app;
+    if ($this->signature_model_basename != null)
+    {
+      $filename = $this->signature_model_basename . '_' . $app->getResolutionFolder() . '.tiff';
+      $filename = algaeCore::getFullPath($this->getDirectory(), $filename);
+    }
+    return $filename;
+  }
+  
+  protected function showMap()
+  // --------------------------------------------------------------------------
+  {
+    global $app;
+    $map = new algaeMap();
+    $map->addMarker = True;
+    $map->centerLatitude = $this->latitude;
+    $map->centerLongitude = $this->longitude;
+    
+    $study_area = new slateStudyArea();
+    $study_area->readRowFromDatabaseWithProjectRowid($app->getCurrentProjectRowid());
+    $study_area->setMapBounds($map);
+    $map->startMapFile();
+    
+    $study_area->addToMap($map);
+    
+    $model_filename = $this->getModelFilename();
+    if ( ($model_filename != null) && (file_exists($model_filename)) )
+    {
+      $map->addRasterLayer($model_filename, 'is_model', 'is_model', 1, $study_area->srid_fk, 80);
+    }
+    
+    $places_layer = new algaeMapLayerPostGIS('Places', 'places', 1, 4326);
+    $places_layer->sql = 'SELECT rowid, name, ST_Transform(location::geometry, 4326) AS geom FROM sp.place';
+    $map->addLayer($places_layer);
+    
+    $map->endMapFile();
+    $map->show();
+  }
+  
   /**
    * Report details for the object.
    * {@inheritDoc}
@@ -142,29 +185,7 @@ class slatePlace extends algaeTblNamedObjectBase
     // ----- map_tab
     //
     echo '<div id="map_tab">';
-    $map = new algaeMap();
-    $map->addMarker = True;
-    $map->centerLatitude = $this->latitude;
-    $map->centerLongitude = $this->longitude;
-    
-    $study_area = new slateStudyArea();
-    $study_area->readRowFromDatabaseWithProjectRowid($app->getCurrentProjectRowid());
-    $study_area->setMapBounds($map);
-    $map->startMapFile();
-    
-    $study_area->addToMap($map);
-    
-    $places_layer = new algaeMapLayerPostGIS('Places', 'places', 1, 4326);
-    $places_layer->sql = 'SELECT rowid, name, ST_Transform(location::geometry, 4326) AS geom FROM sp.place';
-    $map->addLayer($places_layer);
-    
-    $is_model_filename = algaeCore::getFullPath($this->getDirectory(), 'wn_hasbrouck_mountain_camp_is_model_rs_26911_r1km.tiff');
-    echo 'DEBUG: ', $is_model_filename, '<p />';
-    
-    $map->addRasterLayer($is_model_filename, 'is_model', 'is_model', 1, $study_area->srid_fk, 70);
-    
-    $map->endMapFile();
-    $map->show();
+    $this->showMap();
     echo '</div>';
     //
     // ----- signature_tab
