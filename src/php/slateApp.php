@@ -79,6 +79,8 @@ class slateApp extends algaeApp
     require_once 'slatePlaceData.php';
     require_once 'slateSignature.php';
     require_once 'slateMap.php';
+    
+    require_once 'algaePalette.php';
   }
   
   /**

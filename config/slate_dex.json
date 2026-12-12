@@ -842,5 +842,15 @@
         "uniqueKey": true
       }
     ]
+  },
+  {
+    "tableName": "core.palette",
+    "parentTableName": "algae.named_object_base",
+    "comment": "Palettes.",
+    "source": "algae",
+    "phpClass": "algaePalette",
+    "pythonClass": "algaePalette",
+    "columns":
+    []
   }
 ]
