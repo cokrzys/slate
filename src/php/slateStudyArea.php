@@ -711,8 +711,9 @@ class slateStudyArea extends algaeTblBase
   {
     if (is_file($this->source_file->filename))
     {
+      $style = 'STYLE OUTLINECOLOR 100 100 100 WIDTH 1 END';
       $map->addShapefileLayer($this->source_file->filename,
-        '3DPolygon', 'Study Area', 'study_area', 1, $this->srid_fk);
+        '3DPolygon', 'Study Area', 'study_area', 1, $this->srid_fk, True, null, $style);
     }
   }
   

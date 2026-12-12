@@ -151,6 +151,11 @@ class slatePlace extends algaeTblNamedObjectBase
     
     $places_layer = new algaeMapLayerPostGIS('Places', 'places', 1, 4326);
     $places_layer->sql = 'SELECT rowid, name, ST_Transform(location::geometry, 4326) AS geom FROM sp.place';
+    
+    if ( ($study_area->default_place_set->rowid != null) && ($study_area->default_place_set->sql != null) )
+    {
+      $places_layer->sql .= ' WHERE rowid IN (' . $study_area->default_place_set->sql . ')';
+    }
     $map->addLayer($places_layer);
     
     $map->endMapFile();
