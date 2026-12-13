@@ -194,7 +194,7 @@ class slateSignature extends algaeTblBase
     }
     else
     {
-      echo 'Nothing to report.<p />';
+      echo './createsignatures.py --layer_rowid_fk ', $layer_rowid_fk, ' --resolution_rowid_fk 2 --project_rowid_fk 1<p />';
     }
   }
   

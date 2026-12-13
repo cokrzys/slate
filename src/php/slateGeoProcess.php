@@ -307,19 +307,20 @@ class slateGeoProcess extends algaeTblBase
       // ----- initial the table
       //
       $tableId = $this->getDefaultRecordsTableId($tableId);
-      algaeTable::initTablesorterJavascript($tableId, '[[1,0],[2,0]]');
+      algaeTable::initTablesorterJavascript($tableId, '[[2,0],[3,0]]');
       algaeTable::start($tableId, 'tablesorter', 'width:100%;');
       //
       // ----- table header
       //
       $header_array = array(
         array('Action', '10%'),
-        array('Sequence', '10%'),
+        array('Rowid', '8%'),
+        array('Sequence', '8%'),
         array('Name', '20%'),
         array('Data Group', '12%'),
         array('Data Distribution', '10%'),
         array('Data Type', '10%'),
-        array('Notes', '18%')
+        array('Notes', '12%')
         // array('Status', '10%'),
       );
       algaeTable::writeHeader($header_array, True);
@@ -334,6 +335,7 @@ class slateGeoProcess extends algaeTblBase
         $p->read_row_from_database_with_rowid($row[0]);
         echo '<tr>';
         algaeTable::writeData($p->getActionLinks(False, False), False);
+        algaeTable::writeData($p->rowid, False);
         algaeTable::writeData($p->sequence, False);
         algaeTable::writeData($p->getHomepageLink(), False);
         algaeTable::writeData(algaeCore::getColorBlock($p->data_group->html_color, True, $p->data_group->name), False);
@@ -718,7 +720,7 @@ class slateGeoProcess extends algaeTblBase
       //
       // ----- name
       //
-      algaeTable::writeTwoColumns('Name', algaeForm::inputText('name', $this->name, 75, algaeForm::REQUIRED), False);
+      algaeTable::writeTwoColumns('Name', algaeForm::inputText('name', $this->name, 100, algaeForm::REQUIRED), False);
       //
       // ----- data group and type
       //

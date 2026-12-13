@@ -445,7 +445,7 @@ class slateCreateSignatures:
                 output_file = os.path.join(dir, f)
                 print(output_file)
                 
-                self.model_layer.data = self.model_layer.data / self.num_model_layers
+                self.model_layer.data = np.round(self.model_layer.data / self.num_model_layers, 4)
                 self.model_layer.write_raster(output_file, 6, slateApp.NODATA_FLOAT32)
                 
                 self.place.signature_model_basename = self.get_model_filename(resolution, False)

@@ -108,7 +108,13 @@ class slatePlace extends algaeTblNamedObjectBase
   {
     algaeTable::writeTwoColumns('Project', $this->project->getHomepageLink(), False);
     algaeTable::writeTwoColumns('Abbreviation', $this->abbreviation);
-    algaeTable::writeTwoColumns('Model Basename', $this->signature_model_basename);
+    $model_filename = $this->getModelFilename();
+    if (file_exists($model_filename))
+    {
+      algaeTable::writeTwoColumns('IS Model', algaeFile::parseFilenameFromPath($model_filename) . 
+        ' | ' . algaeFile::getDownloadLink($model_filename), False);
+    }
+    // algaeTable::writeTwoColumns('Model Basename', $this->signature_model_basename);
     algaeTable::writeTwoColumns('Folder', $this->getDirectory());
     algaeTable::writeTwoColumns('Latitude', $this->latitude);
     algaeTable::writeTwoColumns('Longitude', $this->longitude);
@@ -166,7 +172,7 @@ class slatePlace extends algaeTblNamedObjectBase
       $style .= ' EXPRESSION ([pixel] >= ' . number_format($interval[0], $decimals);
       $operator = '<';
       if ($i == count($colors) - 1) { $operator = '<='; }
-      $style .= ' AND [pixel] ' . $operator . number_format($interval[1], $decimals) . ')';
+      $style .= ' AND [pixel] ' . $operator . ' ' . number_format($interval[1], $decimals) . ')';
       $style .= ' STYLE';
       $style .= ' COLOR "' . strtoupper($colors[$i]) . '"';
       $style .= ' END END ';
@@ -201,7 +207,7 @@ class slatePlace extends algaeTblNamedObjectBase
       
       
       $upper_palette = new algaePalette();
-      $upper_palette->read_row_from_database_with_name('Spectral 14');
+      $upper_palette->read_row_from_database_with_name('cols4all Navy to Magenta');
       // $upper_palette->read_row_from_database_with_name('Spectral 14');
       $upper_palette->read_colors();
       $upper_array = $this->get_raster_style(0.50, 1.0, $upper_palette->colors);

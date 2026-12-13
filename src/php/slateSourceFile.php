@@ -58,7 +58,7 @@ class slateSourceFile extends algaeTblBase
       $sql = "SELECT filename, rowid 
                 FROM $sf->table_name WHERE file_format_rowid_fk = " . 
                 strval($file_format_rowid_fk) . " ORDER BY 1";
-      return algaeForm::selectWithSQL($sql, $id, $default, $required, [], 600);
+      return algaeForm::selectWithSQL($sql, $id, $default, $required, [], 800);
     }
   }
   

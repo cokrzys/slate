@@ -190,16 +190,17 @@ class slateLayer extends algaeTblBase
       // ----- initial the table
       //
       $tableId = $this->getDefaultRecordsTableId($tableId);
-      algaeTable::initTablesorterJavascript($tableId, '[[1,0]]', True, "headers: {5: {sorter:'milDate'} }");
+      algaeTable::initTablesorterJavascript($tableId, '[[4,0]]', True, "headers: {5: {sorter:'milDate'} }");
       algaeTable::start($tableId, 'tablesorter', 'width:100%;');
       //
       // ----- table header
       //
       $header_array = array(
         array('', '10%', False),
-        array('Layer', '20%'),
+        array('Rowid', '10%'),
+        array('Layer', '15%'),
         array('Data Group', '10%'),
-        array('GeoProcess', '30%'),
+        array('GeoProcess', '25%'),
         array('Resolution', '10%'),
         array('Last Updated (UTC)', '15%')
       );
@@ -225,6 +226,7 @@ class slateLayer extends algaeTblBase
         }
         
         $name = pathinfo($l->filename, PATHINFO_FILENAME);
+        algaeTable::writeData($l->rowid);
         algaeTable::writeData($l->getHomepageLink($name) . $app->config->menu_separator . algaeFile::getDownloadLink($l->getFullyPathedFilename()), False);
         algaeTable::writeData(algaeCore::getColorBlock($l->geoprocess->data_group->html_color, True, $l->geoprocess->data_group->name), False);
         algaeTable::writeData($l->geoprocess->getHomepageLink(), False);

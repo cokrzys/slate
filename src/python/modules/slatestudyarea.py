@@ -17,6 +17,7 @@ import math
 from algaeapp import algaeApp
 from algaedb import algaeDB
 from algaetblbase import algaeTblBase
+from algaetblcorestandardquery import algaeTblCoreStandardQuery
 
 from slateconfig import slateConfig
 from slateproject import slateProject

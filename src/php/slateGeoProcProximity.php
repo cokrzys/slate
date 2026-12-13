@@ -121,7 +121,7 @@ class slateGeoProcProximity extends slateGeoprocess
       algaeApp::errorMessage('Unknown source in ' . __METHOD__);
     }
     $this->output_prefix = $this->project->getDefaultPrefix($this->output_prefix);
-    algaeTable::writeTwoColumns('Output Prefix', algaeForm::inputText('output_prefix', $this->output_prefix, 40, algaeForm::REQUIRED) .
+    algaeTable::writeTwoColumns('Output Prefix', algaeForm::inputText('output_prefix', $this->output_prefix, 80, algaeForm::REQUIRED) .
       $app->getDetailString($app->getFilenameTemplate()), False);
     algaeTable::writeTwoColumns('Max Distance', algaeForm::inputText('max_distance', $this->max_distance, 10), False);
     algaeTable::writeTwoColumns('Invert', algaeForm::checkbox('invert', 'invert', array(), $this->invert), False);
