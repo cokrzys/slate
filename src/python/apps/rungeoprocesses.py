@@ -33,7 +33,8 @@ from slaterungeoprocesses import slateRunGeoprocesses
 #
 parser = argparse.ArgumentParser(description='Run one or more geoprocesses.')
 parser.add_argument("-rowid", "--geoprocess_rowid_fk", type=int, help="Rowid of a single geoprocess to run.", default=None)
-parser.add_argument("--project_rowid_fk", type=int, help="Rowid of project from sp.project.", default=None)
+parser.add_argument("--project_rowid_fk", type=int, help="Rowid of a project from sp.project.", default=None)
+# parser.add_argument("--place_rowid_fk", type=int, help="Rowid of a place from sp.place.  Typically used to override a value when running a single process.", default=None)
 parser.add_argument("--where", help="SQL WHERE clause to select multiple geoprocesses to run.", default=None)
 parser.add_argument("--resolution_rowid_fk", required=True, help="Rowid of resolution from ref.resolution.")
 parser.add_argument("--process_rowid_fk", type=int, help="Rowid from core.process that started the run.", default=None)

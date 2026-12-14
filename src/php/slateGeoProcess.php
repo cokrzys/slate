@@ -138,14 +138,14 @@ class slateGeoProcess extends algaeTblBase
   {
   }
   
-  public function getRunLink($addMenuSeparator = True, $label = 'Run', $extra_parameters = '')
+  public function getRunLink($addMenuSeparator = True, $label = 'Run', $extra_parameters = '', $openInNewTab = False)
   // --------------------------------------------------------------------------
   {
     global $app;
     $html = '';
     if ($addMenuSeparator) { $html .= $app->config->menu_separator; }
     $html .= $app->getPageLink('run_geoprocess.php?rowid=' . $this->rowid . $extra_parameters, 
-      $label, algaeAccess::ROLE_WRITE, $app->config->app_name, '');
+      $label, algaeAccess::ROLE_WRITE, $app->config->app_name, '', $openInNewTab);
     return $html;
   }
   
@@ -452,6 +452,21 @@ class slateGeoProcess extends algaeTblBase
     
   }
   
+  protected function addURLParameters()
+  // --------------------------------------------------------------------------
+  {
+    $parameters = '';
+    $parameters_to_check = array('place_rowid_fk');
+    foreach ($parameters_to_check as $ptc)
+    {
+      if (isset($_REQUEST[$ptc]))
+      {
+        $parameters .= ' --' . $ptc . ' ' . $_REQUEST[$ptc];
+      }
+    }
+    return $parameters;
+  }
+  
   /**
    * Run the process.
    */
@@ -482,22 +497,13 @@ class slateGeoProcess extends algaeTblBase
         else
         {
           echo $this->process->checkStatusButton();
-          //
-          // ----- setup parameters for shell script, write to a JSON parameters file
-          //
-          // $parms = $this->getArray();
-          // $this->process->writeParametersFile($parms);
-          //
-          // ----- setup command and start the process
-          //
-          # $command = $app->scriptsFolder . $this->command . ' ' . $this->process->parmsfile . ' ' . $app->getResolution();
-          
-          
           
           $command = $app->getPythonAppsPath('rungeoprocesses.py') . 
             ' --geoprocess_rowid_fk ' . strval($this->rowid) . 
             ' --process_rowid_fk ' . strval($this->process->rowid) . 
             ' --resolution_rowid_fk ' . strval($app->getResolutionParameter(slateApp::RESOLUTION_ROWID));
+          
+          // $command .= $this->addURLParameters();
           
           $this->process->startInBackground($command, 'show_progress.php');
         }

@@ -98,7 +98,7 @@ class slateSignature extends algaeTblBase
     if ($gp->rowid != null)
     {
       $extra_parameters = '&place_rowid_fk=' . $place->rowid;
-      echo $gp->getRunLink(False, 'Build Individual Signatures Model', $extra_parameters), '<p />';
+      echo $gp->getRunLink(False, 'Build Individual Signatures Model', $extra_parameters, True), '<p />';
     }
     else 
     {

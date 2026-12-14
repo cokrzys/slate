@@ -33,10 +33,11 @@ SETVARS=$(jq -r '.scriptsFolder' $PARMS)'set_common_vars.sh'
 #
 # ----- 
 #
-#"$SLATE_PYTHON_APPS_FOLDER"createsignatures.py \
-#--resolution_rowid_fk $(jq -r '.resolutionRowid' $PARMS) \
-#--project_rowid_fk $(jq -r '.projectRowid' $PARMS) \
-#--process_rowid_fk $(jq -r '.processRowid' $PARMS)
+"$SLATE_PYTHON_APPS_FOLDER"createsignatures.py \
+--resolution_rowid_fk $(jq -r '.resolutionRowid' $PARMS) \
+--place_rowid_fk $(jq -r '.place_rowid_fk' $PARMS) \
+--process_rowid_fk $(jq -r '.processRowid' $PARMS) \
+-bm
 
 #
 # ----- show environment

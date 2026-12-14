@@ -165,6 +165,21 @@ class slateGeoProcGeneric extends slateGeoProcess
   }
   
   /**
+   * Write parameters to JSON so they can be saved generically with the geoprocess.
+   */
+  protected function encodeParameters()
+  // --------------------------------------------------------------------------
+  {
+    $a = array();
+    $a['unique_id'] = $this->unique_id;
+    foreach ($this->parameters_from_config as $parameter)
+    {
+      $a[$parameter->controlId] = $this->{$parameter->controlId};
+    }
+    $this->parameters = json_encode($a, JSON_NUMERIC_CHECK | JSON_PRETTY_PRINT);
+  }
+  
+  /**
    * Process derived variables.
    * {@inheritDoc}
    * @see algaeTblBase::processDerivedVariables()
@@ -182,16 +197,43 @@ class slateGeoProcGeneric extends slateGeoProcess
     {
       $this->sql = $_POST['sql'];
     }
-    //
-    // ----- write parameters to JSON so they can be saved generically with the geoprocess
-    //
-    $a = array();
-    $a['unique_id'] = $this->unique_id;
-    foreach ($this->parameters_from_config as $parameter)
+    $this->encodeParameters();
+  }
+  
+  /**
+   * Override stored parameters with URL parameters.  Used to support a link to run a singular geoprocess
+   * like creating an IS model for a single place.  Typically uses a "System" geoprocess.
+   */
+  protected function overrideFromURLParameters()
+  // --------------------------------------------------------------------------
+  {
+    $parameters_to_check = array('place_rowid_fk');
+    $num_updated = 0;
+    foreach ($parameters_to_check as $ptc)
     {
-      $a[$parameter->controlId] = $this->{$parameter->controlId};
+      if ($this->debug) { echo 'DEBUG: Checking URL parameter ', $ptc, '<p />'; }
+      if (isset($_REQUEST[$ptc]))
+      {
+        if (property_exists($this, $ptc))
+        {
+          $this->{$ptc} = $_REQUEST[$ptc];
+          if ($this->debug) { echo 'DEBUG: Overriding URL parameter ', $ptc, ' with ', $_REQUEST[$ptc], '<p />'; }
+          $num_updated += 1;
+        }
+      }
     }
-    $this->parameters = json_encode($a, JSON_NUMERIC_CHECK | JSON_PRETTY_PRINT);
+    if ($num_updated > 0)
+    {
+      $this->encodeParameters();
+      $this->update();
+    }
+  }
+  
+  public function run()
+  // --------------------------------------------------------------------------
+  {
+    $this->overrideFromURLParameters();
+    parent::run();
   }
   
 }
