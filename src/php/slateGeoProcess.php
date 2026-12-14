@@ -14,6 +14,8 @@
 class slateGeoProcess extends algaeTblBase
 {
   
+  CONST SYSTEM_LEVEL_SEQUENCE_START = 10000;
+  
   public $project;
   public $process;
   public $name;
@@ -136,13 +138,14 @@ class slateGeoProcess extends algaeTblBase
   {
   }
   
-  public function getRunLink($addMenuSeparator = True)
+  public function getRunLink($addMenuSeparator = True, $label = 'Run', $extra_parameters = '')
   // --------------------------------------------------------------------------
   {
     global $app;
     $html = '';
     if ($addMenuSeparator) { $html .= $app->config->menu_separator; }
-    $html .= $app->getPageLink('run_geoprocess.php?rowid=' . $this->rowid, 'Run', algaeAccess::ROLE_WRITE, $app->config->app_name, '');
+    $html .= $app->getPageLink('run_geoprocess.php?rowid=' . $this->rowid . $extra_parameters, 
+      $label, algaeAccess::ROLE_WRITE, $app->config->app_name, '');
     return $html;
   }
   

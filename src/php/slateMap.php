@@ -67,6 +67,19 @@ class slateMap extends algaeTblNamedObjectBase
     parent::reportRecords($tableId, $whereClause, $maxRecords);
   }
   
+  protected function preInsert()
+  // --------------------------------------------------------------------------
+  {
+    global $app;
+    $this->project->rowid = $app->getCurrentProjectRowid();
+    $this->html_color = '#ffffff';
+    $this->record_status->name = 'Active';
+    $this->record_status->rowid = 1;
+    $this->debug = True;
+    echo 'DEBUG: ', $this->center_lat, ',  ', $this->center_long, '<p />';
+    return True;
+  }
+  
   /**
    * Add derived fields to the form.
    * {@inheritDoc}
@@ -283,5 +296,7 @@ class slateMap extends algaeTblNamedObjectBase
     $map->show();
     // algaeForm::endSingleTab();
   }
+  
+  
   
 }

@@ -828,7 +828,7 @@
       },
       {
         "name": "center",
-        "altWriteSQL": "CAST(ST_SetSRID(ST_Point(%(longitude)s, %(latitude)s), 4326) AS geography)",
+        "altWriteSQL": "CAST(ST_SetSRID(ST_Point(%(center_long)s, %(center_lat)s), 4326) AS geography)",
         "canRead": false
       },
       {

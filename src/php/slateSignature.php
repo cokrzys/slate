@@ -41,11 +41,11 @@ class slateSignature extends algaeTblBase
     $this->place = new slatePlace;
   }
   
-  public function calcSignature()
+  public function buildISModel()
   // --------------------------------------------------------------------------
   {
     global $app;
-    algaeForm::startSingleTab('Calc Signature');
+    algaeForm::startSingleTab('IS Model');
     if (isset($_REQUEST['place_rowid_fk']))
     {
       $place_rowid_fk = algaeForm::cleanInput($_REQUEST['place_rowid_fk']);
@@ -89,12 +89,34 @@ class slateSignature extends algaeTblBase
       algaeAccess::ROLE_READ, $app->config->app_name, '');
   }
   
+  protected function addBuildModelLink($place)
+  // --------------------------------------------------------------------------
+  {
+    $gp = new slateGeoProcess();
+    $sql = "SELECT rowid FROM $gp->table_name WHERE parameters ILIKE '%gp003%' AND sequence >= $1";
+    $gp->rowid = algaeDB::getScalarInteger($sql, array(slateGeoProcess::SYSTEM_LEVEL_SEQUENCE_START), null);
+    if ($gp->rowid != null)
+    {
+      $extra_parameters = '&place_rowid_fk=' . $place->rowid;
+      echo $gp->getRunLink(False, 'Build Individual Signatures Model', $extra_parameters), '<p />';
+    }
+    else 
+    {
+      algaeApp::errorMessage('Setup system level Build IS Model GeoProcess to activate link.');
+    }
+  }
+  
   /***
    * 
    */
   protected function displayPlaceSignature($place, $data)
   // --------------------------------------------------------------------------
   {
+    
+    $this->addBuildModelLink($place);
+    //
+    //
+    //
     $tableId = 'signatureTable';
     algaeTable::initTablesorterJavascript($tableId, '[[0,0]]');
     algaeTable::start($tableId, 'tablesorter', 'width:75%;');

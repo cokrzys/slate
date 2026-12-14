@@ -299,4 +299,27 @@ class slatePlace extends algaeTblNamedObjectBase
     }
   }
   
+  public static function selectPlace($id, $default, $required = False)
+  // --------------------------------------------------------------------------
+  {
+    global $app;
+    $project_rowid_fk = $app->getCurrentProjectRowid();
+    if (($project_rowid_fk != null) && ($project_rowid_fk > 0))
+    {
+      $o = new slatePlace();
+      if (is_numeric($default))
+      {
+        $o->read_row_from_database_with_rowid($default);
+        $default = $o->name;
+      }
+      $sql = "SELECT name, rowid FROM $o->table_name WHERE project_rowid_fk = $project_rowid_fk ORDER BY 1";
+      return algaeForm::selectWithSQL($sql, $id, $default, $required, [], 500);
+    }
+    else 
+    {
+      algaeApp::errorMessage('Project rowid not defined.');
+    }
+    return '';
+  }
+  
 }

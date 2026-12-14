@@ -37,5 +37,19 @@
         "type": "textInput"
       }  
     ]
+  },
+  {
+    "name": "Create IS Model",
+    "uniqueId": "gp003",
+    "command": "create_is_model.sh",
+    "description": "Create an Individual Signatures Model for a place.",
+    "parameters": 
+    [
+      {
+        "controlId": "place_rowid_fk",
+        "prompt": "Place",
+        "type": "selectPlace"
+      }  
+    ]
   }
 ]
