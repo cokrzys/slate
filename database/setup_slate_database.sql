@@ -27,6 +27,7 @@
   2026.12.08 | Added signature_model_basename to sp.place.
   2026.12.10 | Added default place set to sp.study_area.
   2026.12.14 | Redid sp.map_layer.
+               Added significant_places_rowid_fk to sp.study_area.
 
 */
 
@@ -658,6 +659,7 @@ CREATE TABLE sp.study_area
   geoprocess_rowid_fk INTEGER REFERENCES sp.geoprocess,
   place_rowid_fk INTEGER REFERENCES sp.place,
   default_place_set_rowid_fk INTEGER REFERENCES core.standard_query,
+  significant_places_rowid_fk INTEGER REFERENCES core.standard_query,
   min_x NUMERIC NOT NULL,
   min_y NUMERIC NOT NULL,
   max_x NUMERIC NOT NULL,

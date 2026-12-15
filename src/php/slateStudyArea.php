@@ -30,6 +30,7 @@ class slateStudyArea extends algaeTblBase
   public $geoprocess;
   public $place;
   public $default_place_set;
+  public $significant_places;
   
   /**
    * Constructor.
@@ -57,6 +58,7 @@ class slateStudyArea extends algaeTblBase
     $this->geoprocess = new slateGeoProcess();
     $this->place = new slatePlace();
     $this->default_place_set = new algaeTblCoreStandardQuery();
+    $this->significant_places = new algaeTblCoreStandardQuery();
     $this->min_x = null;
     $this->max_x = null;
     $this->min_y = null;
@@ -125,6 +127,8 @@ class slateStudyArea extends algaeTblBase
         $this->project->read_row_from_database_with_rowid($this->project->rowid);
         $this->default_place_set->rowid = algaeForm::cleanInput($_POST['place_set_rowid']);
         $this->default_place_set->read_row_from_database_with_rowid($this->default_place_set->rowid);
+        $this->significant_places->rowid = algaeForm::cleanInput($_POST['significant_places_rowid']);
+        $this->significant_places->read_row_from_database_with_rowid($this->significant_places->rowid);
         if (isset($_REQUEST['rowid']))
         {
           if ($this->ok_to_update())
@@ -218,6 +222,12 @@ class slateStudyArea extends algaeTblBase
       algaeTable::writeTwoColumns('Default Place Set: ',
         algaeTblCoreStandardQuery::selectForApplication('PlaceSet', 'place_set_rowid',
           $this->default_place_set->name, False, 500), False);
+      //
+      // ----- significant places
+      //
+      algaeTable::writeTwoColumns('Significant Places: ',
+        algaeTblCoreStandardQuery::selectForApplication('PlaceSet', 'significant_places_rowid',
+          $this->significant_places->name, False, 500), False);
       //
       // ----- reference place
       //

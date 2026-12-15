@@ -44,6 +44,8 @@ CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL
 -- 2026.12.14
 
 -- Delete and make a new version of sp.map_layer.
+
+ALTER TABLE sp.study_area ADD COLUMN significant_places_rowid_fk INTEGER REFERENCES core.standard_query;
   
 CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
   $$ SELECT CAST('2026.12.14' AS VARCHAR); $$;

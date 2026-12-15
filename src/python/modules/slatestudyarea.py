@@ -51,6 +51,7 @@ class slateStudyArea(algaeTblBase):
         self.source_file = slateSourceFile()
         self.resolution = refResolution()
         self.default_place_set = algaeTblCoreStandardQuery()
+        self.significant_places = algaeTblCoreStandardQuery()
         self.place = slatePlace();
     
     def read_row_from_database_with_project_rowid(self, db, project_rowid_fk, deep_read = False):
