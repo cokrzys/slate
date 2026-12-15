@@ -26,6 +26,7 @@
                Added sp.relationship_statistic.
   2026.12.08 | Added signature_model_basename to sp.place.
   2026.12.10 | Added default place set to sp.study_area.
+  2026.12.14 | Redid sp.map_layer.
 
 */
 
@@ -841,13 +842,9 @@ CREATE TABLE sp.map_layer
   rowid INTEGER PRIMARY KEY DEFAULT nextval('sp.map_layer_rowid'),
   map_rowid_fk INTEGER NOT NULL REFERENCES sp.map,
   name VARCHAR NOT NULL,
-  shapefile_rowid_fk INTEGER REFERENCES sp.shapefile,
-  layer_rowid_fk INTEGER REFERENCES sp.layer,
-  initial_state VARCHAR NOT NULL CHECK (initial_state = 'On' OR initial_state = 'Off'),
-  filter VARCHAR,
+  data_source VARCHAR,
   styling VARCHAR,
-  queryable VARCHAR NOT NULL CHECK ( queryable = 'Yes' OR queryable = 'No') DEFAULT 'Yes',
-  query_template VARCHAR,
+  parameters VARCHAR,
   description VARCHAR,
   timestamp_loaded_utc TIMESTAMP NOT NULL DEFAULT current_timestamp,
   timestamp_modified_utc TIMESTAMP NOT NULL DEFAULT current_timestamp,

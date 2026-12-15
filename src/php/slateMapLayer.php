@@ -1,10 +1,14 @@
 <?php
 
 /**
-  Slate map layer class.
+
+  slate | A map layer.
   
-  @author    Brian Krzys (cokrzys@gmail.com)
-  @copyright 2024 RTSpatial Ltd.
+  @author    Brian Krzys (brian.krzys@rtspatial.com)
+  @copyright (c) 2026 RTSpatial Ltd.
+  @license   SPDX-License-Identifier: MIT
+  @link      https://github.com/cokrzys/slate
+
 */
 
 class slateMapLayer extends algaeTblBase
@@ -12,7 +16,7 @@ class slateMapLayer extends algaeTblBase
   
   public $map;
   public $name;
-  public $shapefile;
+  // public $shapefile;
   public $layer;
   public $initial_state;
   public $filter;
@@ -43,7 +47,7 @@ class slateMapLayer extends algaeTblBase
     $this->editpage = 'edit_map_layer.php';
     $this->map = new slateMap();
     $this->name = null;
-    $this->shapefile = new slateShapefile();
+    // $this->shapefile = new slateShapefile();
     $this->layer = new slateLayer();
     $this->initial_state = 'On';
     $this->filter = null;
@@ -51,107 +55,6 @@ class slateMapLayer extends algaeTblBase
     $this->queryable = true;
     $this->query_template = null;
     $this->description = null;
-  }
-  
-  /**
-   * Get list of fields to use in a SQL statement.
-   */
-  public function getFields()
-  // --------------------------------------------------------------------------
-  {
-    $sql = parent::getFields();
-    $sql .= ", $this->table_name.map_rowid_fk, $this->table_name.name,
-               $this->table_name.shapefile_rowid_fk, $this->table_name.layer_rowid_fk,
-               $this->table_name.initial_state, $this->table_name.filter, $this->table_name.styling,
-               $this->table_name.queryable, $this->table_name.query_template,
-               $this->table_name.description,
-               sp.map.name";
-    return $sql;
-  }
-  
-  /**
-   * Get table and joins to use in a SQL statement.
-   * {@inheritDoc}
-   * @see algaeTblBase::getTableAndJoins()
-   */
-  public function getTableAndJoins()
-  // --------------------------------------------------------------------------
-  {
-    $sql = parent::getTableAndJoins();
-    $sql .= " INNER JOIN sp.map ON $this->table_name.map_rowid_fk = sp.map.rowid";
-    return $sql;
-  }
-  
-  /**
-   * Read a row from the database.
-   * @param array $row The array of data from the database.
-   */
-  public function readRowFromDatabase($row)
-  // --------------------------------------------------------------------------
-  {
-    $cur = parent::readRowFromDatabase($row);
-    $this->map->rowid = algaeDB::cleanDataRead($row[$cur++]);
-    $this->name = algaeDB::cleanDataRead($row[$cur++]);
-    $this->shapefile->rowid = algaeDB::cleanDataRead($row[$cur++]);
-    $this->layer->rowid = algaeDB::cleanDataRead($row[$cur++]);
-    $this->initial_state = algaeDB::cleanDataRead($row[$cur++]);
-    $this->filter = algaeDB::cleanDataRead($row[$cur++]);
-    $this->styling = algaeDB::cleanDataRead($row[$cur++]);
-    $str = algaeDB::cleanDataRead($row[$cur++]);
-    $this->queryable = algaeCore::getBoolean($str);
-    $this->query_template = algaeDB::cleanDataRead($row[$cur++]);
-    $this->description = algaeDB::cleanDataRead($row[$cur++]);
-    $this->map->name = algaeDB::cleanDataRead($row[$cur++]);
-    //
-    // ----- read details based on map layer type
-    //
-    if ($this->shapefile->rowid > 0)
-    {
-      $this->shapefile->readRowFromDatabaseWithRowid($this->shapefile->rowid);
-    }
-    if ($this->layer->rowid > 0)
-    {
-      $this->layer->readRowFromDatabaseWithRowid($this->layer->rowid);
-    }
-    return $cur;
-  }
-  
-  /**
-   * Determine if a record is ok to write.
-   */
-  public function okToWrite($showErrors = True)
-  // --------------------------------------------------------------------------
-  {
-    global $app;
-    $num_errors = 0;
-    algaeForm::checkRequiredValue($this->name, 'Name', $num_errors, $showErrors);
-    //
-    // ----- make sure the name doesn't already exist
-    //
-    if (strlen($this->name) > 0)
-    {
-      $sql = 'SELECT rowid FROM ' . $this->table_name . ' WHERE name = $1';
-      $rowid = algaeDB::getScalarInteger($sql, array($this->name), 0);
-      if ( ($rowid > 0) && ($rowid != $this->rowid) )
-      {
-        $app->errorMessage(algaeCore::toHtml($this->name) . ' already exists.');
-        $num_errors++;
-      }
-    }
-    if ($num_errors > 0) return false;
-    return true;
-  }
-  
-  /**
-   * Get the start of an insert statement to insert a record into $this->table_name.
-   * {@inheritDoc}
-   * @see algaeTblBase::getInsertStart()
-   */
-  protected function getInsertStart()
-  // --------------------------------------------------------------------------
-  {
-    return "INSERT INTO $this->table_name (map_rowid_fk, name, initial_state, shapefile_rowid_fk,
-            layer_rowid_fk, filter, styling, queryable, query_template, description) VALUES (";
   }
   
   /**
@@ -180,61 +83,6 @@ class slateMapLayer extends algaeTblBase
   }
   
   /**
-   * Write record to the database.
-   * @return True if success, false on fail.
-   */
-  public function writeToDatabase()
-  // --------------------------------------------------------------------------
-  {
-    //
-    // -----SQL to insert a new record
-    //
-    $sql = $this->getInsertStart();
-    $sql .= algaeDB::getNumericOrNull($this->map->rowid, 0, null);
-    $sql .= ", " . algaeDB::getStringOrNull($this->name);
-    $sql .= ", " . algaeDB::getStringOrNull($this->initial_state);
-    $sql .= ", " . algaeDB::getNumericOrNull($this->shapefile->rowid, 0, null);
-    $sql .= ", " . algaeDB::getNumericOrNull($this->layer->rowid, 0, null);
-    $sql .= ", " . algaeDB::getStringOrNull($this->filter);
-    $sql .= ", " . algaeDB::getStringOrNull($this->styling);
-    $sql .= ", " . algaeDB::getStringOrNull(algaeCore::getYesNo($this->queryable));
-    $sql .= ", " . algaeDB::getStringOrNull($this->query_template);
-    $sql .= ", " . algaeDB::getStringOrNull($this->description);
-    $sql .= ")";
-    //
-    // ----- insert and get the rowid for the new record
-    //
-    $this->rowid = algaeDB::executeInsert($sql, array());
-    if ($this->rowid > 0)
-    {
-      $this->writeQueryTemplate();
-      return True;
-    }
-    return False;
-  }
-  
-  /**
-   * Update the database.
-   */
-  public function updateDatabase()
-  // --------------------------------------------------------------------------
-  {
-    $sql = "UPDATE $this->table_name SET ";
-    $sql .= "name = " . algaeDB::getStringOrNull($this->name);
-    $sql .= ", initial_state = " . algaeDB::getStringOrNull($this->initial_state);
-    $sql .= ", shapefile_rowid_fk = " . algaeDB::getStringOrNull($this->shapefile->rowid);
-    $sql .= ", filter = " . algaeDB::getStringOrNull($this->filter);
-    $sql .= ", styling = " . algaeDB::getStringOrNull($this->styling);
-    $sql .= ", queryable = " . algaeDB::getStringOrNull(algaeCore::getYesNo($this->queryable));
-    $sql .= ", query_template = " . algaeDB::getStringOrNull($this->query_template);
-    $sql .= ", description = " . algaeDB::getStringOrNull($this->description);
-    $sql .= " WHERE rowid = $1";
-    $success = algaeDB::executeQuery($sql, array($this->rowid));
-    $this->writeQueryTemplate();
-    return $success;
-  }
-  
-  /**
    * Process a form that's been submitted.
    */
   public function processForm()
@@ -255,8 +103,8 @@ class slateMapLayer extends algaeTblBase
         }
         $this->name = algaeForm::cleanInput($_POST['name']);
         $this->initial_state = algaeForm::cleanInput($_POST['initial_state']);
-        $this->shapefile->rowid = algaeForm::cleanInput($_POST['shapefile_rowid_fk']);
-        $this->shapefile->readRowFromDatabaseWithRowid($this->shapefile->rowid);
+        // $this->shapefile->rowid = algaeForm::cleanInput($_POST['shapefile_rowid_fk']);
+        // $this->shapefile->readRowFromDatabaseWithRowid($this->shapefile->rowid);
         $this->filter = algaeForm::cleanInput($_POST['filter']);
         $this->styling = algaeForm::cleanInput($_POST['styling']);
         $this->queryable = algaeForm::processCheckbox('queryable', True, isset($_POST['submit']));
@@ -417,7 +265,7 @@ class slateMapLayer extends algaeTblBase
     algaeTable::writeTwoColumns('Name', algaeForm::inputText('name', $this->name, 50, algaeForm::REQUIRED), False);
     algaeTable::writeTwoColumns('Initial State', algaeForm::selectWithArray('initial_state', $this->initial_state, array('Off', 'On')), False);
     algaeTable::writeTwoColumns('Queryable', algaeForm::checkbox('queryable', 'queryable', array(), $this->queryable), False);
-    algaeTable::writeTwoColumns('Shapefile', $app->promptForShapefile('shapefile_rowid_fk', $this->shapefile->name), False);
+    // algaeTable::writeTwoColumns('Shapefile', $app->promptForShapefile('shapefile_rowid_fk', $this->shapefile->name), False);
     // algaeTable::writeTwoColumns('Filter', algaeForm::inputText('filter', algaeCore::toHtml($this->filter), 100), False);
     
     algaeTable::writeTwoColumns('Filter', algaeForm::inputTextWithSelection('filter',
@@ -479,7 +327,7 @@ class slateMapLayer extends algaeTblBase
     algaeTable::writeTwoColumns('Name', '<b>' . $this->name . '</b>', False);
     algaeTable::writeTwoColumns('Initial State', $this->initial_state);
     algaeTable::writeTwoColumns('Map', $this->map->getHomepageLink($this->map->name), False);
-    algaeTable::writeTwoColumns('Shapefile', $this->shapefile->getHomepageLink($this->shapefile->name), False);
+    // algaeTable::writeTwoColumns('Shapefile', $this->shapefile->getHomepageLink($this->shapefile->name), False);
     algaeTable::writeTwoColumns('Filter', $this->filter);
     algaeTable::writeTwoColumns('Raster', $this->layer->getHomepageLink($this->layer->filename), False);
     algaeTable::writeTwoColumns('Description', nl2br(algaeCore::getStringWithLinks($this->description)), False);

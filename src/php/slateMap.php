@@ -54,8 +54,8 @@ class slateMap extends algaeTblNamedObjectBase
   {
     global $app;
     $html = parent::getActionLinks($openInNewTab, $includeDelete);
-    if (strlen($html) > 0) $html .= $app->settings->menuSeparator;
-    $html .= $app->getPageLink('view_map.php?rowid=' . strval($this->rowid), 'View', algaeAccess::ROLE_READ, $app->settings->appName, '', True);
+    if (strlen($html) > 0) $html .= $app->config->menu_separator;
+    $html .= $app->getPageLink('view_map.php?rowid=' . strval($this->rowid), 'View', algaeAccess::ROLE_READ, $app->config->app_name, '', True);
     return $html;
   }
   
@@ -208,9 +208,10 @@ class slateMap extends algaeTblNamedObjectBase
   // --------------------------------------------------------------------------
   {
     $ml = new slateMapLayer();
-    $sql = $ml->getSQL();
+    $sql = $ml->get_sql();
     $sql .= " WHERE $this->table_name.rowid = " . $this->rowid;
     $sql .= " ORDER BY $ml->table_name.name";
+    /*
     //
     // ----- connect to db and read layers
     //
@@ -234,6 +235,7 @@ class slateMap extends algaeTblNamedObjectBase
       }
       algaeDB::close($db, $result);
     }
+    */
   }
   
   public function showMap()

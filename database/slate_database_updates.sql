@@ -41,5 +41,12 @@ ALTER TABLE sp.study_area ADD COLUMN default_place_set_rowid_fk INTEGER REFERENC
 CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
   $$ SELECT CAST('2026.12.10' AS VARCHAR); $$;
   
+-- 2026.12.14
+
+-- Delete and make a new version of sp.map_layer.
+  
+CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
+  $$ SELECT CAST('2026.12.14' AS VARCHAR); $$;
+  
   
   
