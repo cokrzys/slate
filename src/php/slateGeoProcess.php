@@ -310,7 +310,7 @@ class slateGeoProcess extends algaeTblBase
       // ----- initial the table
       //
       $tableId = $this->getDefaultRecordsTableId($tableId);
-      algaeTable::initTablesorterJavascript($tableId, '[[2,0],[3,0]]');
+      algaeTable::initTablesorterJavascript($tableId, '[[1,1],[3,0]]');
       algaeTable::start($tableId, 'tablesorter', 'width:100%;');
       //
       // ----- table header
