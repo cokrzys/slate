@@ -42,6 +42,9 @@ class slateCreateSignatures:
         self.db = db
         self.args = args
         self.place = slatePlace()
+        self.place_rowids = None
+        self.layer_rowids = None
+        self.places_with_cell_coords = None
         self.study_area = slateStudyArea()
         self.mask_layer = slateLayer()
         self.model_layer = slateLayer()
@@ -285,11 +288,11 @@ class slateCreateSignatures:
             # self.make_annotated_raster(output_file, layer, resolution, northwest_text, northeast_text)
             
         
-    def create_signature_raster(self, signature, layer, resolution):
+    def create_signature_raster(self, signature, layer):
     #------------------------------------------------------------------------------
         """
         """
-        self.place.create_directory(resolution.folder)
+        self.place.create_directory(self.resolution.folder)
         #
         #
         #
@@ -345,7 +348,7 @@ class slateCreateSignatures:
             #
             #
             filename_parts = os.path.splitext(os.path.basename(layer.filename))
-            output_file = self.place.get_directory(resolution.folder) + filename_parts[0]
+            output_file = self.place.get_directory(self.resolution.folder) + filename_parts[0]
             output_file += '_' + signature.place.get_abbreviation() + '_sig' + filename_parts[1]
             
             if self.debug: print(output_file)
@@ -362,13 +365,13 @@ class slateCreateSignatures:
             #
             #
             if self.args.build_model:
-                self.add_to_model(signature_layer, layer, resolution)
+                self.add_to_model(signature_layer, layer, self.resolution)
         
-    def create_signature(self, layer, resolution):
+    def create_signature(self, layer, place):
     #------------------------------------------------------------------------------
         """
         """
-        val = layer.get_data_value(self.cell_coords[0], self.cell_coords[1])
+        val = layer.get_data_value(place['ix'], place['iy'])
         if val != None:
             if self.debug:
                 if layer.is_nodata(val):
@@ -381,8 +384,8 @@ class slateCreateSignatures:
             if not layer.is_nodata(val):
                 sig = slateSignature()
                 # sig.place.rowid = self.place.rowid
-                sig.place = self.place # TODO: Does this copy everything SEEMS NOT
-                sig.place.rowid = self.place.rowid
+                # sig.place = self.place # TODO: Does this copy everything SEEMS NOT
+                sig.place.rowid = place['rowid']
                 sig.layer.rowid = layer.rowid
                 sig.numeric_val = float(val)
                 sig.write(self.db)
@@ -390,7 +393,7 @@ class slateCreateSignatures:
                 # ----- build model
                 #
                 if self.args.build_model:
-                    self.create_signature_raster(sig, layer, resolution)
+                    self.create_signature_raster(sig, layer)
     
     def get_model_filename(self, resolution, include_res_ext = True):
     # ------------------------------------------------------------------------------
@@ -450,61 +453,92 @@ class slateCreateSignatures:
                 
                 self.place.signature_model_basename = self.get_model_filename(resolution, False)
                 self.place.update(self.db)
-                    
-    def create(self, place_rowid_fk):
+                
+    def calc_place_cell_coords(self):
     #------------------------------------------------------------------------------
         """
         """
-        self.place.read_row_from_database_with_rowid(self.db, place_rowid_fk, True)
-        if self.place.project.rowid != None:
-            print('Creating signature for ' + self.place.name + ' using the ' + self.place.project.name + ' dataset.')
-            self.study_area.read_row_from_database_with_project_rowid(self.db, self.place.project.rowid, True)
-            if self.study_area.srid_fk != None:
+        self.places_with_cell_coords = []
+        for rowid in self.place_rowids:
+            place = slatePlace()
+            place.read_row_from_database_with_rowid(self.db, rowid)
+            if place.rowid != None:
+                #
+                # ----- transform place location to project coordinate system
+                #
+                print(place.name + " XY (EPSG:4326) = %r, %r" % (place.longitude, place.latitude))
+                trans_pt = slateApp.transform_pt(self.db, place.longitude, place.latitude, 4326, self.study_area.srid_fk)
+                if trans_pt != None and len(trans_pt) == 2:
+                    print(place.name + " XY (EPSG:" + str(self.study_area.srid_fk) + ") = %r, %r" % (trans_pt))
+                    
+                #
+                # ----- get raster coordinates for world coordinates
+                #
+                cell_coords = self.mask_layer.get_cell_coords(trans_pt[0], trans_pt[1])
+                print('Cell coordinates (ix, iy) = (%r, %r)' % cell_coords)
+                #
+                # ----- make sure place is within the study area
+                #
+                val = self.mask_layer.get_data_value(cell_coords[0], cell_coords[1])
+                if val != None:
+                    if not self.mask_layer.is_nodata(val):
+                        d = dict()
+                        d['rowid'] = place.rowid
+                        d['name'] = place.name
+                        d['ix'] = cell_coords[0]
+                        d['iy'] = cell_coords[1]
+                        self.places_with_cell_coords.append(d)
+                    else:
+                        algaeApp.error_message(place.name + ' is not in the study area.')
+                else:
+                    algaeApp.error_message('Unable to get a data value from the mask.')
+                    
+    def load_prerequisites(self):
+    #------------------------------------------------------------------------------
+        """
+        """
+        #
+        # ----- study area
+        #
+        self.study_area.read_row_from_database_with_project_rowid(self.db, self.args.project_rowid_fk, True)
+        if self.study_area.srid_fk != None:
+            if self.debug:
                 print('Project coordinate system = EPSG:' + str(self.study_area.srid_fk))
                 print('Study area GeoProcess rowid = ' + str(self.study_area.geoprocess.rowid))
-                resolution = refResolution()
-                resolution.read_row_from_database_with_rowid(self.db, self.args.resolution_rowid_fk)
-                if resolution.folder != None:  # TODO: Better way to determine if read ok.
-                    print('Resolution (cell size x) is ' + str(resolution.cell_size_x))
-                    #
-                    # ----- transform place location to project coordinate system
-                    #
-                    print(self.place.name + " XY (EPSG:4326) = %r, %r" % (self.place.longitude, self.place.latitude))
-                    self.trans_pt = slateApp.transform_pt(self.db, self.place.longitude, self.place.latitude, 4326, self.study_area.srid_fk)
-                    if self.trans_pt != None and len(self.trans_pt) == 2:
-                        print(self.place.name + " XY (EPSG:" + str(self.study_area.srid_fk) + " = %r, %r" % (self.trans_pt))
-                        #
-                        # ----- mask layer
-                        #
-                        self.mask_layer.read_row_from_database_with_geoprocess_and_resolution(self.db, self.study_area.geoprocess.rowid, 
-                                                                                              resolution.rowid, True)
-                        if self.mask_layer.rowid != None and self.mask_layer.rowid > 0:
-                            if self.mask_layer.read_data():
-                                if self.mask_layer.ok_to_use(self.study_area, self.mask_layer, self.mask_layer):
-                                    #
-                                    # ----- get raster coordinates for world coordinates
-                                    #
-                                    self.cell_coords = self.mask_layer.get_cell_coords(self.trans_pt[0], self.trans_pt[1])
-                                    print('Cell coordinates (ix, iy) = (%r, %r)' % self.cell_coords)
-                                    #
-                                    # ----- make sure place is within the study area
-                                    #
-                                    val = self.mask_layer.get_data_value(self.cell_coords[0], self.cell_coords[1])
-                                    if val != None:
-                                        if not self.mask_layer.is_nodata(val):
-                                            #
-                                            # ----- loop through all the layers and create signatures
-                                            #
-                                            self.loop_through_layers(resolution)
-                                        else:
-                                            algaeApp.error_message(self.place.name + ' is not in the study area.')
-                                    else:
-                                        algaeApp.error_message('Unable to get a data value from the mask.')
-                        else:
-                            algaeApp.error_message('Unable to load the mask layer for geoprocess ' + self.study_area.geoprocess.name +
-                                                   ' and resolution ' + str(resolution.cell_size_x) + '.')
+            self.resolution = refResolution()
+            self.resolution.read_row_from_database_with_rowid(self.db, self.args.resolution_rowid_fk)
+            if self.resolution.folder != None:  # TODO: Better way to determine if read ok.
+                if self.debug: print('Resolution (cell size x) is ' + str(self.resolution.cell_size_x))
+                #
+                # ----- mask layer
+                #
+                self.mask_layer.read_row_from_database_with_geoprocess_and_resolution(self.db, self.study_area.geoprocess.rowid, 
+                                                                                      self.resolution.rowid, True)
+                if self.mask_layer.rowid != None and self.mask_layer.rowid > 0:
+                    if self.mask_layer.read_data():
+                        if self.mask_layer.ok_to_use(self.study_area, self.mask_layer, self.mask_layer):
+                            return True
+                else:
+                    algaeApp.error_message('Unable to load the mask layer for geoprocess ' + self.study_area.geoprocess.name +
+                                           ' and resolution ' + str(self.resolution.cell_size_x) + '.')
+        return False
+    
+    def load_layer_rowids(self):
+    #------------------------------------------------------------------------------
+        """
+        """
+        self.layer_rowids = []
+        if self.args.layer_rowid_fk != None:
+            self.layer_rowids.append(self.args.layer_rowid_fk)
+        else:
+            self.layer_rowids = self.mask_layer.get_layers_for_project(self.db, self.args.project_rowid_fk, self.args.resolution_rowid_fk)
+        if self.layer_rowids != None and len(self.layer_rowids) > 0:
+            print('%r layers.' % len(self.layer_rowids))
+            if self.args.max_to_run != None:
+                self.layer_rowids = self.layer_rowids[:self.args.max_to_run]
+                print('Running with %r layer(s).' % len(self.layer_rowids))
                             
-    def run(self):
+    def load_place_rowids(self):
     #------------------------------------------------------------------------------
         """
         """
@@ -549,6 +583,54 @@ class slateCreateSignatures:
             algaeApp.error_message('Run criteria not specified.')
             ok = False
         #
+        # ----- loop through one or multiple items
+        #
+        if ok:
+            if self.args.max_to_run != None:
+                sql += ' LIMIT ' + str(self.args.max_to_run)
+            data = self.db.get_all(sql, parms)
+            if data != None:
+                print('%r place(s) to process.' % len(data))
+                self.place_rowids = []
+                for row in data:
+                    self.place_rowids.append(int(row[0]))
+#                 num_finished = 0
+#                 for row in data:
+#                     self.create(int(row[0]))
+#                     num_finished += 1
+#                     pct_finished = float(num_finished) / float(len(data)) * 100.0
+#                     if self.core_process != None:
+#                         self.core_process.update_progress(self.db, pct_finished)
+#                         if pct_finished == 100.0:
+#                             msg = 'Finished creating signatures for ' + str(len(data)) + ' place(s).'
+#                             self.core_process.update_message(self.db, msg)
+
+    def run_by_places(self):
+    #------------------------------------------------------------------------------
+        """
+        """
+                            
+    def run_by_layers(self):
+    #------------------------------------------------------------------------------
+        """
+        """
+        for rowid in self.layer_rowids:
+            l = slateLayer()
+            l.read_row_from_database_with_rowid(self.db, rowid)
+            if l.rowid != None:
+                print('Processing ' + l.geoprocess.name)
+                l.read_data(True) # metadata only
+                if l.ok_to_use(self.study_area, self.mask_layer, l):
+                    l.read_data() # all data
+                    for p in self.places_with_cell_coords:
+                        print('Creating signature for ' + p['name'] + '.')
+                        self.create_signature(l, p)
+        
+    def run(self):
+    #------------------------------------------------------------------------------
+        """
+        """
+        #
         # ----- connect to the core process log
         #
         if self.args.process_rowid_fk != None:
@@ -559,24 +641,19 @@ class slateCreateSignatures:
             else:
                 self.core_process = None  # remove instance so it's not used
         #
-        # ----- loop through one or multiple items
         #
-        if ok:
-            if self.args.max_to_run != None:
-                sql += ' LIMIT ' + str(self.args.max_to_run)
-            data = self.db.get_all(sql, parms)
-            if data != None:
-                print('%r place(s) read.' % len(data))
-                num_finished = 0
-                for row in data:
-                    self.create(int(row[0]))
-                    num_finished += 1
-                    pct_finished = float(num_finished) / float(len(data)) * 100.0
-                    if self.core_process != None:
-                        self.core_process.update_progress(self.db, pct_finished)
-                        if pct_finished == 100.0:
-                            msg = 'Finished creating signatures for ' + str(len(data)) + ' place(s).'
-                            self.core_process.update_message(self.db, msg)
+        #
+        self.load_prerequisites()
+        self.load_place_rowids()
+        self.load_layer_rowids()
+        self.calc_place_cell_coords()
+        #
+        #
+        #
+        if self.args.build_model:
+            self.run_by_places()
+        else:
+            self.run_by_layers()
         
         
         

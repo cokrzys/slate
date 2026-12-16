@@ -242,7 +242,7 @@ class slateLayer(algaeTblBase):
                 AND {geoprocess_table}.""".format(table=self.table_name, geoprocess_table=self.geoprocess.table_name)
         sql += algaeTblRecordStatus.getFilter(algaeTblRecordStatus.ACTIVE)      
         sql += """ AND {table}.resolution_rowid_fk =  %(resolution_rowid_fk)s""".format(table=self.table_name)
-        sql += " ORDER BY {table}.filename""".format(table=self.table_name)
+        sql += " ORDER BY {table}.name""".format(table=self.geoprocess.table_name)
         parms = {'project_rowid_fk': project_rowid_fk, 'resolution_rowid_fk': resolution_rowid_fk}
         data = db.get_all(sql, parms)
         if data != None:
