@@ -37,6 +37,7 @@ SETVARS=$(jq -r '.scriptsFolder' $PARMS)'set_common_vars.sh'
 --resolution_rowid_fk $(jq -r '.resolutionRowid' $PARMS) \
 --place_rowid_fk $(jq -r '.place_rowid_fk' $PARMS) \
 --process_rowid_fk $(jq -r '.processRowid' $PARMS) \
+--project_rowid_fk $(jq -r '.projectRowid' $PARMS) \
 -bm
 
 #

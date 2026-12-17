@@ -317,15 +317,15 @@ if db.open(app.config.app_database, app.config.database_port, app.config.databas
 #                     cbf.write(qstr + ' 179,0,0\n')
 
 # 5-class YlGnBu good, subdued
-                    qstr = '{:.{num_decimals}f} '.format(min, num_decimals = 7)
+                    qstr = '{:.{num_decimals}f} '.format(min, num_decimals = 9)
                     cbf.write(qstr + ' 255,255,204\n')
-                    qstr = '{:.{num_decimals}f} '.format(q[0], num_decimals = 7)
+                    qstr = '{:.{num_decimals}f} '.format(q[0], num_decimals = 9)
                     cbf.write(qstr + ' 161,218,180\n')
-                    qstr = '{:.{num_decimals}f} '.format(q[1], num_decimals = 7)
+                    qstr = '{:.{num_decimals}f} '.format(q[1], num_decimals = 9)
                     cbf.write(qstr + ' 65,182,196\n')
-                    qstr = '{:.{num_decimals}f} '.format(q[2], num_decimals = 7)
+                    qstr = '{:.{num_decimals}f} '.format(q[2], num_decimals = 9)
                     cbf.write(qstr + ' 44,127,184\n')
-                    qstr = '{:.{num_decimals}f} '.format(max, num_decimals = 7)
+                    qstr = '{:.{num_decimals}f} '.format(max, num_decimals = 9)
                     cbf.write(qstr + ' 37,52,148\n')
                  
 # 5-class YlOrRd good, bright

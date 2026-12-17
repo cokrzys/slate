@@ -41,7 +41,6 @@ class slateCreateSignatures:
         """
         self.db = db
         self.args = args
-        self.place = slatePlace()
         self.place_rowids = None
         self.layer_rowids = None
         self.places_with_cell_coords = None
@@ -254,7 +253,7 @@ class slateCreateSignatures:
         if os.path.exists(temp_filename):
             os.remove(temp_filename)
             
-    def add_to_model(self, signature_layer, layer, resolution):
+    def add_to_model(self, signature_layer, layer, resolution, place):
     #------------------------------------------------------------------------------
         """
         """
@@ -273,7 +272,7 @@ class slateCreateSignatures:
             # incremental_model.create_zero_raster_from_layer(self.mask_layer, np.float32)
             # incremental_model.data = self.model_layer.data / self.num_model_layers
             
-            output_file = self.place.get_directory(resolution.folder) + self.place.get_abbreviation()
+            output_file = place.get_directory(resolution.folder) + place.get_abbreviation()
             output_file += '_sig_model_' + str(self.num_model_layers).zfill(3) + '_layers.tiff'
             if self.debug: print('DEBUG: ' + output_file)
             
@@ -282,17 +281,17 @@ class slateCreateSignatures:
             
             # self.make_colored_raster(output_file, app.config.model_palette_file)
             
-            northwest_text = self.place.project.name + ' | ' + self.place.name + ' Signature Model'
+            northwest_text = place.project.name + ' | ' + place.name + ' Signature Model'
             northeast_text = str(self.num_model_layers).zfill(3) + ' Layer(s)'
             
             # self.make_annotated_raster(output_file, layer, resolution, northwest_text, northeast_text)
             
         
-    def create_signature_raster(self, signature, layer):
+    def create_signature_raster(self, signature, layer, place):
     #------------------------------------------------------------------------------
         """
         """
-        self.place.create_directory(self.resolution.folder)
+        place.create_directory(self.resolution.folder)
         #
         #
         #
@@ -348,7 +347,7 @@ class slateCreateSignatures:
             #
             #
             filename_parts = os.path.splitext(os.path.basename(layer.filename))
-            output_file = self.place.get_directory(self.resolution.folder) + filename_parts[0]
+            output_file = place.get_directory(self.resolution.folder) + filename_parts[0]
             output_file += '_' + signature.place.get_abbreviation() + '_sig' + filename_parts[1]
             
             if self.debug: print(output_file)
@@ -365,13 +364,13 @@ class slateCreateSignatures:
             #
             #
             if self.args.build_model:
-                self.add_to_model(signature_layer, layer, self.resolution)
+                self.add_to_model(signature_layer, layer, self.resolution, place)
         
-    def create_signature(self, layer, place):
+    def create_signature(self, layer, place_coords, place):
     #------------------------------------------------------------------------------
         """
         """
-        val = layer.get_data_value(place['ix'], place['iy'])
+        val = layer.get_data_value(place_coords['ix'], place_coords['iy'])
         if val != None:
             if self.debug:
                 if layer.is_nodata(val):
@@ -385,74 +384,29 @@ class slateCreateSignatures:
                 sig = slateSignature()
                 # sig.place.rowid = self.place.rowid
                 # sig.place = self.place # TODO: Does this copy everything SEEMS NOT
-                sig.place.rowid = place['rowid']
+                sig.place.rowid = place_coords['rowid']
                 sig.layer.rowid = layer.rowid
                 sig.numeric_val = float(val)
                 sig.write(self.db)
                 #
                 # ----- build model
                 #
-                if self.args.build_model:
-                    self.create_signature_raster(sig, layer)
+                if self.args.build_model and place != None:
+                    self.create_signature_raster(sig, layer, place)
     
-    def get_model_filename(self, resolution, include_res_ext = True):
+    def get_model_filename(self, place, include_res_ext = True):
     # ------------------------------------------------------------------------------
         """
         Get filename for individual signatures model.
         """
         # dir = self.place.get_directory(resolution.folder)
         # print('DEBUG: Output directory = ' + dir)
-        filename = self.place.project.abbreviation + '_'
-        filename += algaeCore.get_valid_filename(self.place.name)
+        filename = place.project.abbreviation + '_'
+        filename += algaeCore.get_valid_filename(place.name)
         filename += '_is_model_rs_' + str(self.study_area.srid_fk)
-        if include_res_ext: filename += '_' + resolution.folder + '.tiff'
+        if include_res_ext: filename += '_' + self.resolution.folder + '.tiff'
         print(filename)
         return filename
-        
-    def loop_through_layers(self, resolution):
-    #------------------------------------------------------------------------------
-        """
-        """
-        rowids_array = []
-        if self.args.layer_rowid_fk != None:
-            rowids_array.append(self.args.layer_rowid_fk)
-        else:
-            rowids_array = self.mask_layer.get_layers_for_project(self.db, self.place.project.rowid, resolution.rowid)
-        if rowids_array != None and len(rowids_array) > 0:
-            num_used = 0
-            for rowid in rowids_array:
-                l = slateLayer()
-                l.read_row_from_database_with_rowid(self.db, rowid, True)
-                #
-                # ----- exclude overlay layers
-                #       TODO: Make a less hard-coded way to do this.
-                #
-                if l.geoprocess.data_distribution.name != 'Overlay':
-                    # print('Creating signatures for layer %s.' % l.filename)
-                    l.read_data(True) # metadata only
-                    if l.ok_to_use(self.study_area, self.mask_layer, l):
-                        l.read_data() # all data
-                        self.create_signature(l, resolution)
-                        num_used += 1
-                    #if num_used >= self.args.testing_max_layers:
-                    #    break
-            #
-            #
-            #
-            if self.args.build_model and self.model_layer != None:
-                print('DEBUG: Writing model with ' + str(self.num_model_layers) + ' layer(s).')
-                dir = self.place.get_directory(resolution.folder)
-                print('DEBUG: Output directory = ' + dir)
-                f = self.get_model_filename(resolution)
-                
-                output_file = os.path.join(dir, f)
-                print(output_file)
-                
-                self.model_layer.data = np.round(self.model_layer.data / self.num_model_layers, 4)
-                self.model_layer.write_raster(output_file, 6, slateApp.NODATA_FLOAT32)
-                
-                self.place.signature_model_basename = self.get_model_filename(resolution, False)
-                self.place.update(self.db)
                 
     def calc_place_cell_coords(self):
     #------------------------------------------------------------------------------
@@ -609,11 +563,54 @@ class slateCreateSignatures:
     #------------------------------------------------------------------------------
         """
         """
+        num_finished = 0
+        for p in self.places_with_cell_coords:
+            self.model_layer.data = None
+            place = slatePlace()
+            place.read_row_from_database_with_rowid(self.db, p['rowid'])
+            if place.rowid != None:
+                print('Processing ' + place.name + '.')
+                for rowid in self.layer_rowids:
+                    l = slateLayer()
+                    l.read_row_from_database_with_rowid(self.db, rowid)
+                    if l.rowid != None:
+                        l.read_data(True) # metadata only
+                        if l.ok_to_use(self.study_area, self.mask_layer, l):
+                            l.read_data() # all data
+                            self.create_signature(l, p, place)
+                #
+                #
+                #
+                if self.args.build_model and self.model_layer.data.any():
+                    print('DEBUG: Writing model with ' + str(self.num_model_layers) + ' layer(s).')
+                    dir = place.get_directory(self.resolution.folder)
+                    print('DEBUG: Output directory = ' + dir)
+                    f = self.get_model_filename(place)
+                    
+                    output_file = os.path.join(dir, f)
+                    print(output_file)
+                    
+                    self.model_layer.data = np.round(self.model_layer.data / self.num_model_layers, 4)
+                    self.model_layer.write_raster(output_file, 6, slateApp.NODATA_FLOAT32)
+                    
+                    place.signature_model_basename = self.get_model_filename(place, False)
+                    place.update(self.db)
+            #
+            #
+            #
+            num_finished += 1
+            pct_finished = float(num_finished) / float(len(self.places_with_cell_coords)) * 100.0
+            if self.core_process != None:
+                self.core_process.update_progress(self.db, pct_finished)
+                if pct_finished == 100.0:
+                    msg = 'Finished creating signatures by place for ' + str(len(self.places_with_cell_coords)) + ' place(s).'
+                    self.core_process.update_message(self.db, msg)
                             
     def run_by_layers(self):
     #------------------------------------------------------------------------------
         """
         """
+        num_finished = 0
         for rowid in self.layer_rowids:
             l = slateLayer()
             l.read_row_from_database_with_rowid(self.db, rowid)
@@ -624,7 +621,14 @@ class slateCreateSignatures:
                     l.read_data() # all data
                     for p in self.places_with_cell_coords:
                         print('Creating signature for ' + p['name'] + '.')
-                        self.create_signature(l, p)
+                        self.create_signature(l, p, None)
+            num_finished += 1
+            pct_finished = float(num_finished) / float(len(self.layer_rowids)) * 100.0
+            if self.core_process != None:
+                self.core_process.update_progress(self.db, pct_finished)
+                if pct_finished == 100.0:
+                    msg = 'Finished creating signatures by layer for ' + str(len(self.layer_rowids)) + ' layer(s).'
+                    self.core_process.update_message(self.db, msg)
         
     def run(self):
     #------------------------------------------------------------------------------
