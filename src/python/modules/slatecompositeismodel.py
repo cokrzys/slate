@@ -12,11 +12,18 @@
 """
 
 import sys
+import os
 
+import numpy as np
+
+from algaeapp import algaeApp
 from algaedb import algaeDB
 from algaetblbase import algaeTblBase
+from algaetblcorestandardquery import algaeTblCoreStandardQuery
 
+from slateplace import slatePlace
 from slateworker import slateWorker
+from slatelayer import slateLayer
 
 class slateCompositeISModel(slateWorker):
 
@@ -26,14 +33,80 @@ class slateCompositeISModel(slateWorker):
         Constructor.
         """
         super().__init__(db, args)
+        self.model_layer = slateLayer()
+        self.num_layers_added = 0
+        
+    def add_to_model(self, layer):
+    #------------------------------------------------------------------------------
+        """
+        """
+        #
+        # ----- create layer with zeros if model data not initialized
+        #
+        if self.model_layer.data is None:
+            self.model_layer.create_zero_raster_from_layer(self.mask_layer, np.float32)
+        #
+        #
+        #
+        if self.args.combination_method == 'equal_weight':
+            self.model_layer.data += layer.data
+            self.num_layers_added += 1
+        else:
+            algaeApp.error_message('Combination method ' + self.args.combination_method + ' not supported.')
+        
+    def loop_through_places(self, sql):
+    #------------------------------------------------------------------------------
+        """
+        """
+        places = self.db.get_all(sql, ())
+        if len(places) > 0:
+            if self.debug: print(str(len(places)) + ' place(s) read.')
+            #
+            # ----- process individual models from each place
+            #
+            for row in places:
+                place = slatePlace()
+                place.read_row_from_database_with_rowid(self.db, row[0])
+                if place.rowid != None:
+                    print('Processing ' + place.name + '.')
+                    if place.signature_model_basename != None:
+                        filename = place.get_model_filename(self.resolution)
+                        if os.path.exists(filename):
+                            #
+                            # ----- setup dummy layer with alternate filename to read is models that are not layers
+                            #
+                            l = slateLayer()
+                            l.alternate_filename = filename
+                            if l.read_data(True):
+                                if l.ok_to_use(self.study_area, self.mask_layer):
+                                    if self.debug: print('Individual model for ' + place.name + ' is ok to use.')
+                                    if l.read_data():
+                                        self.add_to_model(l)
+                                else:
+                                    algaeApp.error_message('Individual model ' + filename + ' is not ok to use.')
+                        else:
+                            algaeApp.error_message('Signature model ' + filename + ' does not exist.')
+                    else:
+                        algaeApp.error_message('Signature model basename does not exist for ' + place.name)
+                else:
+                    algaeApp.error_message('Could not read place for rowid ' + str(row[0]))
+        else:
+            algaeApp.error_message('No places found to model.')
         
     def run(self):
     #------------------------------------------------------------------------------
         """
-        Build the model.
+        Build model.
         """
         if self.load_prerequisites():
-            print('TODO: Keep going.')
+            pq = algaeTblCoreStandardQuery()
+            pq.read_row_from_database_with_rowid(self.db, self.args.places_sql_rowid)
+            if pq.rowid != None:
+                if self.debug: print('Building model with places from ' + pq.name + '.')
+                self.loop_through_places(pq.sql)
+            else:
+                alageApp.error_message('Problem loading places SQL with standard query rowid ' + 
+                                       str(self.args.places_sql_rowid))
         
     
     

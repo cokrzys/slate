@@ -139,6 +139,13 @@ class slateGeoProcGeneric extends slateGeoProcess
             slatePlace::selectPlace($parameter->controlId, $this->{$parameter->controlId}) .
             $app->getDetailString($note), False);
         }
+        elseif ($parameter->type == 'selectCompositeModelPlaces')
+        {
+          algaeTable::writeTwoColumns($parameter->prompt,
+            algaeTblCoreStandardQuery::selectForApplication('CompositeModelPlaces', $parameter->controlId,
+              $this->{$parameter->controlId}, True, 500) .
+            $app->getDetailString($note), False);
+        }
       }
     }
   }

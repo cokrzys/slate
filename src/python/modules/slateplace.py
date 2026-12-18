@@ -36,6 +36,7 @@ class slatePlace(algaeTblNamedObjectBase):
         self.abbreviation = None
         self.latitude = None
         self.longitude = None
+        self.signature_model_basename = None
         self.project = slateProject()
     
     def get_directory(self, resolution_name):
@@ -57,6 +58,16 @@ class slatePlace(algaeTblNamedObjectBase):
         if self.abbreviation != None: return self.abbreviation
         if self.rowid != None and self.rowid > 0: return str(self.rowid)
         return ''
+
+    def get_model_filename(self, resolution):
+    # ------------------------------------------------------------------------------
+        """
+        """
+        filename = None
+        if self.signature_model_basename != None:
+            filename = self.signature_model_basename + '_' + resolution.folder + '.tiff'
+            filename = os.path.join(self.get_directory(resolution.folder), filename)
+        return filename
         
             
         

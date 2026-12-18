@@ -24,7 +24,7 @@ SETVARS=$(jq -r '.scriptsFolder' $PARMS)'set_common_vars.sh'
 echo ''
 echo '================================================================================='
 echo 'PYTHONPATH                : '$PYTHONPATH
-echo 'RTSPATIAL_CONFIG_PATH     : '$RTSPATIAL_CONFIG_PATH
+# echo 'RTSPATIAL_CONFIG_PATH     : '$RTSPATIAL_CONFIG_PATH
 echo 'SLATE_SCRIPTS_FOLDER      : '$SLATE_SCRIPTS_FOLDER
 echo 'SLATE_PYTHON_APPS_FOLDER  : '$SLATE_PYTHON_APPS_FOLDER
 echo 'SLATE_PALETTES_FOLDER     : '$SLATE_PALETTES_FOLDER

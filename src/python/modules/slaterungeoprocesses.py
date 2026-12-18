@@ -79,6 +79,14 @@ class slateRunGeoprocesses:
                 
             if gp.create_directory(self.resolution.folder):
                 #
+                # ----- make sure command exists
+                #
+                command_to_check = os.path.join(app.config.scripts_folder, gp.command)
+                if self.debug: print('DEBUG: command = ' + command_to_check)
+                if not os.path.exists(command_to_check):
+                    algaeApp.error_message('Process command ' + command_to_check + ' does not exist.')
+                    return
+                #
                 # ----- read study area if we don't already have it
                 #
                 if study_area.rowid == None:

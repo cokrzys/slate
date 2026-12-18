@@ -39,7 +39,7 @@
     ]
   },
   {
-    "name": "Create IS Model",
+    "name": "Create Individual Signatures Model",
     "uniqueId": "gp003",
     "command": "create_is_model.sh",
     "description": "Create an Individual Signatures Model for a place.",
@@ -49,6 +49,20 @@
         "controlId": "place_rowid_fk",
         "prompt": "Place",
         "type": "selectPlace"
+      }  
+    ]
+  },
+  {
+    "name": "Create Composite Individual Signatures Model",
+    "uniqueId": "gp004",
+    "command": "create_composite_is_model.sh",
+    "description": "Create a Composite Individual Signatures Model.",
+    "parameters": 
+    [
+      {
+        "controlId": "places_rowid_fk",
+        "prompt": "Places",
+        "type": "selectCompositeModelPlaces"
       }  
     ]
   }

@@ -470,7 +470,7 @@ class slateCreateSignatures:
                                                                                       self.resolution.rowid, True)
                 if self.mask_layer.rowid != None and self.mask_layer.rowid > 0:
                     if self.mask_layer.read_data():
-                        if self.mask_layer.ok_to_use(self.study_area, self.mask_layer, self.mask_layer):
+                        if self.mask_layer.ok_to_use(self.study_area, self.mask_layer):
                             return True
                 else:
                     algaeApp.error_message('Unable to load the mask layer for geoprocess ' + self.study_area.geoprocess.name +
@@ -575,7 +575,7 @@ class slateCreateSignatures:
                     l.read_row_from_database_with_rowid(self.db, rowid)
                     if l.rowid != None:
                         l.read_data(True) # metadata only
-                        if l.ok_to_use(self.study_area, self.mask_layer, l):
+                        if l.ok_to_use(self.study_area, self.mask_layer):
                             l.read_data() # all data
                             self.create_signature(l, p, place)
                 #
@@ -617,7 +617,7 @@ class slateCreateSignatures:
             if l.rowid != None:
                 print('Processing ' + l.geoprocess.name)
                 l.read_data(True) # metadata only
-                if l.ok_to_use(self.study_area, self.mask_layer, l):
+                if l.ok_to_use(self.study_area, self.mask_layer):
                     l.read_data() # all data
                     for p in self.places_with_cell_coords:
                         print('Creating signature for ' + p['name'] + '.')

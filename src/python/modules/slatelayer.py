@@ -8,6 +8,8 @@
  @copyright (c) 2026 RTSpatial Ltd.
  @license   SPDX-License-Identifier: MIT
  @link      https://github.com/cokrzys/slate
+ 
+ TODO: Make all places the filename is used use the alternate name if it exists.
 
 """
 
@@ -54,6 +56,7 @@ class slateLayer(algaeTblBase):
         self.calc_end_utc = None
         self.geoprocess = slateGeoProcess()
         self.resolution = refResolution()
+        self.alternate_filename = None
         #
         # ----- raster properties and data
         #
@@ -122,6 +125,13 @@ class slateLayer(algaeTblBase):
     #------------------------------------------------------------------------------
         """
         """
+        #
+        # ----- return alternate name by preference if it exists
+        #
+        if self.alternate_filename != None: return self.alternate_filename
+        #
+        # ----- standard filename
+        #
         if self.resolution.folder != None:
             return self.geoprocess.get_directory(self.resolution.folder) + self.filename
         algaeApp.error_message('Resolution folder does not exist in slateLayer.get_fully_pathed_filename().')
@@ -151,7 +161,7 @@ class slateLayer(algaeTblBase):
         """
         return self.get_fully_pathed_filename_with_suffix(app.config.overlay_suffix, '.png')
     
-    def ok_to_use(self, study_area, mask_layer, layer_to_check):
+    def ok_to_use(self, study_area, mask_layer):
     #------------------------------------------------------------------------------
         """
         Check if the raster is ok to use.
@@ -160,27 +170,27 @@ class slateLayer(algaeTblBase):
         #
         # ----- projection check
         #
-        if layer_to_check.epsg != study_area.srid_fk:
+        if self.epsg != study_area.srid_fk:
             algaeApp.error_message('Layer %r EPSG code %r does not match study area EPSG code %r.' % 
-                (layer_to_check.filename, layer_to_check.epsg, study_area.srid_fk))
+                (self.get_fully_pathed_filename(), self.epsg, study_area.srid_fk))
             num_errors += 1
         # 
         # ----- TODO: Check extents.
         #
         #
-        # ----- check layer_to_check against mask_layer
+        # ----- check self against mask_layer
         #
-        if mask_layer.rowid != layer_to_check.rowid:
+        if mask_layer.rowid != self.rowid:
             #
             # ----- sizes
             #
-            if layer_to_check.xsize != mask_layer.xsize:
+            if self.xsize != mask_layer.xsize:
                 algaeApp.error_message('Layer %r numcols %r does not match mask layer numcols %r.' % 
-                (layer_to_check.filename, layer_to_check.xsize, mask_layer.xsize))
+                (self.get_fully_pathed_filename(), self.xsize, mask_layer.xsize))
                 num_errors += 1
-            if layer_to_check.ysize != mask_layer.ysize:
+            if self.ysize != mask_layer.ysize:
                 algaeApp.error_message('Layer %r numrows %r does not match mask layer numrows %r.' % 
-                (layer_to_check.filename, layer_to_check.ysize, mask_layer.ysize))
+                (self.get_fully_pathed_filename(), self.ysize, mask_layer.ysize))
                 num_errors += 1
             #
             # TODO: Check number of NoData cells.
@@ -194,6 +204,9 @@ class slateLayer(algaeTblBase):
         Read the data.
         """
         filename = self.get_fully_pathed_filename()
+        #
+        #
+        #
         if os.path.isfile(filename):
             input = gdal.Open(filename)
             if input != None:
@@ -216,7 +229,7 @@ class slateLayer(algaeTblBase):
                 input = None
                 return True
             else:
-                algaeApp.error_message('Unable to open ' + filename + '.')
+                algaeApp.error_message('Unable to open ' + filename)
         return False
     
     def exists_obsolete(self, db):

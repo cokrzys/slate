@@ -90,7 +90,7 @@ class slateWorker:
                                                                                       self.resolution.rowid, True)
                 if self.mask_layer.rowid != None:
                     if self.mask_layer.read_data():
-                        if not self.mask_layer.ok_to_use(self.study_area, self.mask_layer, self.mask_layer):
+                        if not self.mask_layer.ok_to_use(self.study_area, self.mask_layer):
                             algaeApp.error_message('Data problem with the mask layer.')
                             num_errors += 1
                     else:

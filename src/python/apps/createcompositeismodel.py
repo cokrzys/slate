@@ -35,7 +35,9 @@ import argparse
 parser = argparse.ArgumentParser(description='Create a composite individual signatures model.')
 parser.add_argument("--project_rowid_fk", type=int, help="Rowid of project from sp.project.", required=True)
 parser.add_argument("--resolution_rowid_fk", required=True, help="Rowid of resolution from ref.resolution.")
-parser.add_argument("--standard_query_rowid_fk", type=int, required=True, help="Rowid of a query from the standard queries table that selects rowids for a set of places.")
+parser.add_argument("--places_sql_rowid", type=int, required=True, help="Rowid from the standard queries table that selects a set of places.")
+parser.add_argument("-cm", "--combination_method", choices=['equal_weight', 'value_weighted'],
+                    default="equal_weight", help="Method to use when combining individual models.")
 parser.add_argument("--process_rowid_fk", type=int, help="Rowid from core.process that started the run.", default=None)
 parser.add_argument("--max_to_run", type=int, help="Maximum number of items to include.", default=None)
 parser.add_argument("-debug", help="Debug messages.", action="store_true")
