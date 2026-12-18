@@ -386,6 +386,54 @@ class slateLayer extends algaeTblBase
     algaeTable::end();
   }
   
+  public function get_equal_intervals($min, $max, $num)
+  // --------------------------------------------------------------------------
+  {
+    $intervals = array();
+    $interval = ($max - $min) / $num;
+    $p1 = $min;
+    for ($i = 0; $i < $num; $i++)
+    {
+      $intervals[] = array($p1, $p1 + $interval);
+      $p1 += $interval;
+    }
+    return $intervals;
+  }
+  
+  /**
+   *
+   * @param unknown $min
+   * @param unknown $max
+   * @param unknown $colors
+   * @return string
+   *
+   *     $this->writeLine('CLASS');
+   $this->writeLine('EXPRESSION ([pixel] >= 0.75 AND [pixel] < 0.85)');
+   $this->writeLine('STYLE');
+   $this->writeLine('COLOR 235 169 19');
+   $this->writeLine('END');
+   $this->writeLine('END');
+   */
+  public function get_raster_style($min, $max, $colors, $decimals = 3)
+  // --------------------------------------------------------------------------
+  {
+    $style_array = array();
+    $intervals = $this->get_equal_intervals($min, $max, count($colors));
+    foreach ($intervals as $i=>$interval)
+    {
+      $style = ' CLASS';
+      $style .= ' EXPRESSION ([pixel] >= ' . number_format($interval[0], $decimals);
+      $operator = '<';
+      if ($i == count($colors) - 1) { $operator = '<='; }
+      $style .= ' AND [pixel] ' . $operator . ' ' . number_format($interval[1], $decimals) . ')';
+      $style .= ' STYLE';
+      $style .= ' COLOR "' . strtoupper($colors[$i]) . '"';
+      $style .= ' END END ';
+      $style_array[] = $style;
+    }
+    return $style_array;
+  }
+  
   /**
    * Report details for the object.
    * {@inheritDoc}
@@ -429,8 +477,27 @@ class slateLayer extends algaeTblBase
     $study_area->setMapBounds($map);
     $map->startMapFile();
     
+    $style_array = null;
+    
+    if ($this->geoprocess->data_group->name == 'Model')
+    {
+      $lower_palette = new algaePalette();
+      $lower_palette->read_row_from_database_with_name('cols4all 5 Shade Black and White');
+      $lower_palette->read_colors();
+      $lower_array = $this->get_raster_style(0.0, 0.55, $lower_palette->colors);
+      
+      
+      $upper_palette = new algaePalette();
+      $upper_palette->read_row_from_database_with_name('Spectral 14');
+      // $upper_palette->read_row_from_database_with_name('Spectral 14');
+      $upper_palette->read_colors();
+      $upper_array = $this->get_raster_style(0.55, 0.7, $upper_palette->colors);
+      
+      $style_array = array_merge($lower_array, $upper_array);
+    }
+    
     $name = pathinfo($this->filename, PATHINFO_FILENAME);
-    $map->addRasterLayer($this->getFullyPathedRasterForWebMap(), $name, $name, 1, $study_area->srid_fk, 70);
+    $map->addRasterLayer($this->getFullyPathedRasterForWebMap(), $name, $name, 1, $study_area->srid_fk, 60, $style_array);
     
     $study_area->addToMap($map);
     

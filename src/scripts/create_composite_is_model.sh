@@ -37,7 +37,8 @@ SETVARS=$(jq -r '.scriptsFolder' $PARMS)'set_common_vars.sh'
 --resolution_rowid_fk $(jq -r '.resolutionRowid' $PARMS) \
 --process_rowid_fk $(jq -r '.processRowid' $PARMS) \
 --project_rowid_fk $(jq -r '.projectRowid' $PARMS) \
---places_sql_rowid $(jq -r '.places_rowid_fk' $PARMS)
+--places_sql_rowid $(jq -r '.places_rowid_fk' $PARMS) \
+--model_layer_rowid_fk $(jq -r '.layerRowid' $PARMS)
 
 #
 # ----- show environment

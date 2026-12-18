@@ -21,6 +21,7 @@ from algaedb import algaeDB
 from algaetblbase import algaeTblBase
 from algaetblcorestandardquery import algaeTblCoreStandardQuery
 
+from slateapp import slateApp
 from slateplace import slatePlace
 from slateworker import slateWorker
 from slatelayer import slateLayer
@@ -53,6 +54,21 @@ class slateCompositeISModel(slateWorker):
             self.num_layers_added += 1
         else:
             algaeApp.error_message('Combination method ' + self.args.combination_method + ' not supported.')
+            
+    def finalize_model(self):
+    #------------------------------------------------------------------------------
+        """
+        """
+        if self.model_layer.data.any():
+            if self.args.combination_method == 'equal_weight':
+                self.model_layer.data /= float(self.num_layers_added)
+                
+    def write_model(self):
+    #------------------------------------------------------------------------------
+        """
+        """
+        if self.model_layer.write_raster(self.model_layer.get_fully_pathed_filename(), 6, slateApp.NODATA_FLOAT32):
+            print('Model written to ' + self.model_layer.get_fully_pathed_filename() + '.')
         
     def loop_through_places(self, sql):
     #------------------------------------------------------------------------------
@@ -103,9 +119,22 @@ class slateCompositeISModel(slateWorker):
             pq.read_row_from_database_with_rowid(self.db, self.args.places_sql_rowid)
             if pq.rowid != None:
                 if self.debug: print('Building model with places from ' + pq.name + '.')
-                self.loop_through_places(pq.sql)
+                #
+                # ----- open model layer
+                #
+                self.model_layer.read_row_from_database_with_rowid(self.db, self.args.model_layer_rowid_fk)
+                if self.model_layer.rowid != None:
+                    #
+                    # ----- build model
+                    #
+                    self.loop_through_places(pq.sql)
+                    self.finalize_model()
+                    self.write_model()
+                else:
+                    algaeApp.error_message('Unable to open a model layer with rowid ' + 
+                                       str(self.args.model_layer_rowid_fk))
             else:
-                alageApp.error_message('Problem loading places SQL with standard query rowid ' + 
+                algaeApp.error_message('Problem loading places SQL with standard query rowid ' + 
                                        str(self.args.places_sql_rowid))
         
     

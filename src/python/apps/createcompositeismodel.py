@@ -34,6 +34,7 @@ import argparse
 #
 parser = argparse.ArgumentParser(description='Create a composite individual signatures model.')
 parser.add_argument("--project_rowid_fk", type=int, help="Rowid of project from sp.project.", required=True)
+parser.add_argument("--model_layer_rowid_fk", type=int, help="Rowid of the layer to write the model to.", required=True)
 parser.add_argument("--resolution_rowid_fk", required=True, help="Rowid of resolution from ref.resolution.")
 parser.add_argument("--places_sql_rowid", type=int, required=True, help="Rowid from the standard queries table that selects a set of places.")
 parser.add_argument("-cm", "--combination_method", choices=['equal_weight', 'value_weighted'],

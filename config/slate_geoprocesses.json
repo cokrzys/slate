@@ -63,7 +63,12 @@
         "controlId": "places_rowid_fk",
         "prompt": "Places",
         "type": "selectCompositeModelPlaces"
-      }  
+      },
+      {
+        "controlId": "output_prefix",
+        "prompt": "Output Prefix",
+        "type": "textInput"
+      }
     ]
   }
 ]
