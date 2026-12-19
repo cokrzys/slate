@@ -62,7 +62,7 @@
       {
         "controlId": "places_rowid_fk",
         "prompt": "Places",
-        "type": "selectCompositeModelPlaces"
+        "type": "selectPlaceSet"
       },
       {
         "controlId": "output_prefix",
@@ -88,6 +88,20 @@
         "controlId": "layer_rowid_fk",
         "prompt": "Layer",
         "type": "selectLayer"
+      }  
+    ]
+  },
+  {
+    "name": "Create Individual Signature Models",
+    "uniqueId": "gp006",
+    "command": "create_is_models.sh",
+    "description": "Create Individual Signature Models for a set of Places.",
+    "parameters": 
+    [
+      {
+        "controlId": "places_rowid_fk",
+        "prompt": "Places",
+        "type": "selectPlaceSet"
       }  
     ]
   }

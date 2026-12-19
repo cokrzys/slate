@@ -22,6 +22,7 @@ from algaecore import algaeCore
 from algaeapp import algaeApp
 from algaedb import algaeDB
 from algaetblcoreprocess import algaeTblCoreProcess
+from algaetblcorestandardquery import algaeTblCoreStandardQuery
 from algaetblrecordstatus import algaeTblRecordStatus
 
 from slateapp import slateApp
@@ -264,25 +265,28 @@ class slateCreateSignatures:
         #
         # if len(self.model_layer.data) > 0:
         if self.model_layer.data is not None:
-            if self.debug: print('Adding layer ' + signature_layer.filename + ' to the model.')
-            self.model_layer.data = self.model_layer.data + signature_layer.data.astype(np.float32)
-            self.num_model_layers += 1
+            if layer.geoprocess.data_group.name != 'Model':
+                if self.debug: print('Adding layer ' + signature_layer.filename + ' to the model.')
+                self.model_layer.data = self.model_layer.data + signature_layer.data.astype(np.float32)
+                self.num_model_layers += 1
+            else:
+                print('Skipping model layer ' + layer.geoprocess.name + '.')
             
             # incremental_model = slateLayer()
             # incremental_model.create_zero_raster_from_layer(self.mask_layer, np.float32)
             # incremental_model.data = self.model_layer.data / self.num_model_layers
             
-            output_file = place.get_directory(resolution.folder) + place.get_abbreviation()
-            output_file += '_sig_model_' + str(self.num_model_layers).zfill(3) + '_layers.tiff'
-            if self.debug: print('DEBUG: ' + output_file)
+            # output_file = place.get_directory(resolution.folder) + place.get_abbreviation()
+            # output_file += '_sig_model_' + str(self.num_model_layers).zfill(3) + '_layers.tiff'
+            # if self.debug: print('DEBUG: ' + output_file)
             
             # incremental_model.data[self.mask_layer.data == self.mask_layer.nodata_value] = slateApp.NODATA_FLOAT32
             # incremental_model.write_raster(output_file, 6, slateApp.NODATA_FLOAT32)
             
             # self.make_colored_raster(output_file, app.config.model_palette_file)
             
-            northwest_text = place.project.name + ' | ' + place.name + ' Signature Model'
-            northeast_text = str(self.num_model_layers).zfill(3) + ' Layer(s)'
+            # northwest_text = place.project.name + ' | ' + place.name + ' Signature Model'
+            # northeast_text = str(self.num_model_layers).zfill(3) + ' Layer(s)'
             
             # self.make_annotated_raster(output_file, layer, resolution, northwest_text, northeast_text)
             
@@ -527,6 +531,16 @@ class slateCreateSignatures:
             sql += self.args.where
             sql += " ORDER BY name ASC"
             parms = {'project_rowid_fk': self.args.project_rowid_fk}
+        elif self.args.places_sql_rowid != None:
+            #
+            # ----- set of places
+            #
+            ps = algaeTblCoreStandardQuery()
+            ps.read_row_from_database_with_rowid(self.db, self.args.places_sql_rowid)
+            if ps.rowid != None:
+                sql += "WHERE rowid IN (SELECT rowid FROM (" + ps.sql + ") sqps)"
+            else:
+                algaeApp.error_message('Problem reading standard SQL for rowid ' + str(self.args.places_sql_rowid))
         elif self.args.project_rowid_fk != None:
             #
             # ----- run everything for a project
