@@ -50,6 +50,12 @@ class slateCompositeISModel(slateWorker):
         #
         #
         #
+        min = np.nanmin(layer.data)
+        max = np.nanmax(layer.data)
+        print('Adding is model with min %r and max %r' % (min, max))
+        #
+        #
+        #
         if self.args.combination_method == 'equal_weight':
             self.model_layer.data += layer.data
             self.num_layers_added += 1
@@ -93,8 +99,9 @@ class slateCompositeISModel(slateWorker):
                     #
                     # ----- make value easier to read and messaging per combination method
                     #
-                    value = row[1]
+                    value = 1  # TODO: use default value for equal weighted also
                     if self.args.combination_method == 'value_weighted':
+                        value = row[1]  # TODO: make sure array index exists and add option to specify index
                         print('Processing ' + place.name + ' with a value of ' + str(value) + '.')
                     else:
                         print('Processing ' + place.name + '.')

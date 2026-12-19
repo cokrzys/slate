@@ -484,14 +484,14 @@ class slateLayer extends algaeTblBase
       $lower_palette = new algaePalette();
       $lower_palette->read_row_from_database_with_name('cols4all 5 Shade Black and White');
       $lower_palette->read_colors();
-      $lower_array = $this->get_raster_style(0.0, 0.55, $lower_palette->colors);
+      $lower_array = $this->get_raster_style(0.0, 0.57, $lower_palette->colors);
       
       
       $upper_palette = new algaePalette();
       $upper_palette->read_row_from_database_with_name('Spectral 14');
       // $upper_palette->read_row_from_database_with_name('Spectral 14');
       $upper_palette->read_colors();
-      $upper_array = $this->get_raster_style(0.55, 0.7, $upper_palette->colors);
+      $upper_array = $this->get_raster_style(0.57, 0.72, $upper_palette->colors);
       
       $style_array = array_merge($lower_array, $upper_array);
     }

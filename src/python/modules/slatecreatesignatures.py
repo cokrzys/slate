@@ -580,6 +580,7 @@ class slateCreateSignatures:
         num_finished = 0
         for p in self.places_with_cell_coords:
             self.model_layer.data = None
+            self.num_model_layers = 0
             place = slatePlace()
             place.read_row_from_database_with_rowid(self.db, p['rowid'])
             if place.rowid != None:
