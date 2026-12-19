@@ -68,7 +68,27 @@
         "controlId": "output_prefix",
         "prompt": "Output Prefix",
         "type": "textInput"
+      },
+      {
+        "controlId": "combination_method",
+        "prompt": "Combination Method",
+        "type": "selectFromList",
+        "list": ["equal_weight", "value_weighted"]
       }
+    ]
+  },
+  {
+    "name": "Create Signatures for a Layer",
+    "uniqueId": "gp005",
+    "command": "create_signatures_for_layer.sh",
+    "description": "Create signatures for a single layer.",
+    "parameters": 
+    [
+      {
+        "controlId": "layer_rowid_fk",
+        "prompt": "Layer",
+        "type": "selectLayer"
+      }  
     ]
   }
 ]

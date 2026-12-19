@@ -36,8 +36,9 @@ class slateCompositeISModel(slateWorker):
         super().__init__(db, args)
         self.model_layer = slateLayer()
         self.num_layers_added = 0
+        self.value_sum = 0.0
         
-    def add_to_model(self, layer):
+    def add_to_model(self, layer, value):
     #------------------------------------------------------------------------------
         """
         """
@@ -52,6 +53,9 @@ class slateCompositeISModel(slateWorker):
         if self.args.combination_method == 'equal_weight':
             self.model_layer.data += layer.data
             self.num_layers_added += 1
+        elif self.args.combination_method == 'value_weighted':
+            self.model_layer.data += (layer.data * value)
+            self.value_sum += value
         else:
             algaeApp.error_message('Combination method ' + self.args.combination_method + ' not supported.')
             
@@ -62,6 +66,8 @@ class slateCompositeISModel(slateWorker):
         if self.model_layer.data.any():
             if self.args.combination_method == 'equal_weight':
                 self.model_layer.data /= float(self.num_layers_added)
+            elif self.args.combination_method == 'value_weighted':
+                self.model_layer.data /= self.value_sum
                 
     def write_model(self):
     #------------------------------------------------------------------------------
@@ -84,7 +90,17 @@ class slateCompositeISModel(slateWorker):
                 place = slatePlace()
                 place.read_row_from_database_with_rowid(self.db, row[0])
                 if place.rowid != None:
-                    print('Processing ' + place.name + '.')
+                    #
+                    # ----- make value easier to read and messaging per combination method
+                    #
+                    value = row[1]
+                    if self.args.combination_method == 'value_weighted':
+                        print('Processing ' + place.name + ' with a value of ' + str(value) + '.')
+                    else:
+                        print('Processing ' + place.name + '.')
+                    #
+                    # ----- continue if model exists
+                    #
                     if place.signature_model_basename != None:
                         filename = place.get_model_filename(self.resolution)
                         if os.path.exists(filename):
@@ -97,7 +113,7 @@ class slateCompositeISModel(slateWorker):
                                 if l.ok_to_use(self.study_area, self.mask_layer):
                                     if self.debug: print('Individual model for ' + place.name + ' is ok to use.')
                                     if l.read_data():
-                                        self.add_to_model(l)
+                                        self.add_to_model(l, value)
                                 else:
                                     algaeApp.error_message('Individual model ' + filename + ' is not ok to use.')
                         else:

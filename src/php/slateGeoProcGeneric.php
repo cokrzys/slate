@@ -146,6 +146,12 @@ class slateGeoProcGeneric extends slateGeoProcess
               $this->{$parameter->controlId}, True, 500) .
             $app->getDetailString($note), False);
         }
+        elseif ($parameter->type == 'selectFromList')
+        {
+          algaeTable::writeTwoColumns($parameter->prompt,
+            algaeForm::selectWithArray($parameter->controlId, $this->{$parameter->controlId}, $parameter->list) .
+              $app->getDetailString($note), False);
+        }
       }
     }
   }
@@ -214,7 +220,7 @@ class slateGeoProcGeneric extends slateGeoProcess
   protected function overrideFromURLParameters()
   // --------------------------------------------------------------------------
   {
-    $parameters_to_check = array('place_rowid_fk');
+    $parameters_to_check = array('place_rowid_fk', 'layer_rowid_fk');
     $num_updated = 0;
     foreach ($parameters_to_check as $ptc)
     {

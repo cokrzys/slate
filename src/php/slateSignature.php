@@ -75,20 +75,6 @@ class slateSignature extends algaeTblBase
     algaeForm::endSingleTab();
   }
   
-  /**
-   * Get HTML link to update the signature.
-   * @param string $promptPrefix Typically 'Calc' or 'Update'.
-   * @return string Completed HTML for link.
-   */
-  public function getCalcSignatureLink($place_rowid_fk, $promptPrefix = 'Calc')
-  // --------------------------------------------------------------------------
-  {
-    global $app;
-    $linkText = $promptPrefix . ' Signature';
-    return $app->getPageLink($app->getURLBase() . 'calc_signature.php?place_rowid_fk=' . $place_rowid_fk, $linkText,
-      algaeAccess::ROLE_READ, $app->config->app_name, '');
-  }
-  
   protected function addBuildModelLink($place)
   // --------------------------------------------------------------------------
   {
@@ -98,7 +84,7 @@ class slateSignature extends algaeTblBase
     if ($gp->rowid != null)
     {
       $extra_parameters = '&place_rowid_fk=' . $place->rowid;
-      echo $gp->getRunLink(False, 'Build Individual Signatures Model', $extra_parameters, True), '<p />';
+      echo $gp->getRunLink(False, 'Create or Update Individual Signatures Model', $extra_parameters, True), '<p />';
     }
     else 
     {
@@ -173,6 +159,23 @@ class slateSignature extends algaeTblBase
 
   }
   
+  protected function addCalcSignaturesForLayerLink($layer_rowid_fk)
+  // --------------------------------------------------------------------------
+  {
+    $gp = new slateGeoProcess();
+    $sql = "SELECT rowid FROM $gp->table_name WHERE parameters ILIKE '%gp005%' AND sequence >= $1";
+    $gp->rowid = algaeDB::getScalarInteger($sql, array(slateGeoProcess::SYSTEM_LEVEL_SEQUENCE_START), null);
+    if ($gp->rowid != null)
+    {
+      $extra_parameters = '&layer_rowid_fk=' . $layer_rowid_fk;
+      echo $gp->getRunLink(False, 'Calculate or Update Signatures', $extra_parameters, True), '<p />';
+    }
+    else
+    {
+      algaeApp::errorMessage('Setup system level Create Signatures for a Layer GeoProcess to activate link.');
+    }
+  }
+  
   public static function reportSignaturesForLayer($layer_rowid_fk)
   // --------------------------------------------------------------------------
   {
@@ -180,6 +183,10 @@ class slateSignature extends algaeTblBase
             FROM sp.signature
             WHERE layer_rowid_fk = $1";
     $data = algaeDB::getArray($sql, array($layer_rowid_fk));
+    
+    $ss = new slateSignature();
+    $ss->addCalcSignaturesForLayerLink($layer_rowid_fk);
+    
     if (count($data) > 0)
     {
       //
@@ -213,10 +220,6 @@ class slateSignature extends algaeTblBase
         echo '</tr>';
       }
       algaeTable::end();
-    }
-    else
-    {
-      echo './createsignatures.py --layer_rowid_fk ', $layer_rowid_fk, ' --resolution_rowid_fk 2 --project_rowid_fk 1<p />';
     }
   }
   
