@@ -180,7 +180,7 @@ $WORKING_FOLDER$MASK_INPUT \
 -ccb \
 -lrowid $(jq -r '.layerRowid' $PARMS) \
 -ws \
-"$DEST"
+--grid "$DEST"
 
 #
 # ----- proximity histogram

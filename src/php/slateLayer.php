@@ -481,17 +481,30 @@ class slateLayer extends algaeTblBase
     
     if ($this->geoprocess->data_group->name == 'Model')
     {
+      $min = 0.0;
+      $middle_break = 0.57;
+      $max = 0.7;
+      $buffer = 0.001;
+      
+      if (($this->data_min != null) && ($this->data_min != null))
+      {
+        $min = $this->data_min - $buffer;
+        $max = $this->data_max + $buffer;
+        $middle_break = $this->data_max - 0.13;
+      }
+      
       $lower_palette = new algaePalette();
       $lower_palette->read_row_from_database_with_name('cols4all 5 Shade Black and White');
       $lower_palette->read_colors();
-      $lower_array = $this->get_raster_style(0.0, 0.57, $lower_palette->colors);
+      $lower_array = $this->get_raster_style($min, $middle_break, $lower_palette->colors);
       
       
       $upper_palette = new algaePalette();
       $upper_palette->read_row_from_database_with_name('Spectral 14');
       // $upper_palette->read_row_from_database_with_name('Spectral 14');
       $upper_palette->read_colors();
-      $upper_array = $this->get_raster_style(0.57, 0.72, $upper_palette->colors);
+      
+      $upper_array = $this->get_raster_style($middle_break, $max, $upper_palette->colors);
       
       $style_array = array_merge($lower_array, $upper_array);
     }

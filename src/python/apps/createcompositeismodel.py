@@ -37,6 +37,7 @@ parser.add_argument("--project_rowid_fk", type=int, help="Rowid of project from 
 parser.add_argument("--model_layer_rowid_fk", type=int, help="Rowid of the layer to write the model to.", required=True)
 parser.add_argument("--resolution_rowid_fk", required=True, help="Rowid of resolution from ref.resolution.")
 parser.add_argument("--places_sql_rowid", type=int, required=True, help="Rowid from the standard queries table that selects a set of places.")
+parser.add_argument("-wcn", "--weight_column_number", type=int, help="Value weighting column number, zero based, default 1 if not specified.", default=1)
 parser.add_argument("-cm", "--combination_method", choices=['equal_weight', 'value_weighted'],
                     default="equal_weight", help="Method to use when combining individual models.")
 parser.add_argument("--process_rowid_fk", type=int, help="Rowid from core.process that started the run.", default=None)

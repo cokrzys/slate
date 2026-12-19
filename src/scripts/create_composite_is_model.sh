@@ -39,7 +39,15 @@ SETVARS=$(jq -r '.scriptsFolder' $PARMS)'set_common_vars.sh'
 --project_rowid_fk $(jq -r '.projectRowid' $PARMS) \
 --places_sql_rowid $(jq -r '.places_rowid_fk' $PARMS) \
 --model_layer_rowid_fk $(jq -r '.layerRowid' $PARMS) \
---combination_method $(jq -r '.combination_method' $PARMS)
+--combination_method $(jq -r '.combination_method' $PARMS) \
+--weight_column_number $(jq -r '.weight_column_number' $PARMS)
+
+#
+# ----- stats
+#
+"$SLATE_PYTHON_APPS_FOLDER"rasterstats.py \
+-lrowid $(jq -r '.layerRowid' $PARMS) \
+-ws
 
 #
 # ----- show environment

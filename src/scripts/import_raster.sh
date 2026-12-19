@@ -110,7 +110,7 @@ fi
 -t \
 -lrowid $(jq -r '.layerRowid' $PARMS) \
 -ws \
-$WORKING_FOLDER"_t2.tiff"
+--grid $WORKING_FOLDER"_t2.tiff"
 
 #
 # ----- build and save histogram

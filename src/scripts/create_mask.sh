@@ -81,7 +81,7 @@ fi
 -c \
 -lrowid $(jq -r '.layerRowid' $PARMS) \
 -ws \
-$WORKING_FOLDER"_t1.tiff"
+--grid $WORKING_FOLDER"_t1.tiff"
 
 #
 # ----- make the legend

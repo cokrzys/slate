@@ -74,6 +74,12 @@
         "prompt": "Combination Method",
         "type": "selectFromList",
         "list": ["equal_weight", "value_weighted"]
+      },
+      {
+        "controlId": "weight_column_number",
+        "prompt": "Weight Column Number",
+        "type": "textInput",
+        "note": "Zero based column number for data from the Places SQL."
       }
     ]
   },

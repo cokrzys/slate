@@ -147,7 +147,7 @@ $WORKING_FOLDER"_t3.tiff" \
 -ccb \
 -lrowid $(jq -r '.layerRowid' $PARMS) \
 -ws \
-"$DEST"
+--grid "$DEST"
 
 #
 # ----- proximity histogram

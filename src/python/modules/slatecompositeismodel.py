@@ -74,6 +74,10 @@ class slateCompositeISModel(slateWorker):
                 self.model_layer.data /= float(self.num_layers_added)
             elif self.args.combination_method == 'value_weighted':
                 self.model_layer.data /= self.value_sum
+            #
+            #    
+            #
+            self.model_layer.data[self.mask_layer.data == self.mask_layer.nodata_value] = slateApp.NODATA_FLOAT32
                 
     def write_model(self):
     #------------------------------------------------------------------------------
@@ -90,6 +94,14 @@ class slateCompositeISModel(slateWorker):
         if len(places) > 0:
             if self.debug: print(str(len(places)) + ' place(s) read.')
             #
+            #
+            #
+            if self.args.combination_method == 'value_weighted' and \
+                self.args.weight_column_number > len(places[0]) - 1:
+                algaeApp.error_message('Weighting column number ' + str(self.args.weight_column_number) + 
+                                       ' is larger than the number of columns read.')
+                return
+            #
             # ----- process individual models from each place
             #
             for row in places:
@@ -101,7 +113,10 @@ class slateCompositeISModel(slateWorker):
                     #
                     value = 1  # TODO: use default value for equal weighted also
                     if self.args.combination_method == 'value_weighted':
-                        value = row[1]  # TODO: make sure array index exists and add option to specify index
+                        if row[self.args.weight_column_number] != None:
+                            value = float(row[self.args.weight_column_number])
+                        else:
+                            value = 0.1  # TODO: is this the best approach
                         print('Processing ' + place.name + ' with a value of ' + str(value) + '.')
                     else:
                         print('Processing ' + place.name + '.')

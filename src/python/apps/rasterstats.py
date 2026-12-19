@@ -44,7 +44,7 @@ app_start_time = time.time()
 # ----- setup command line arguments
 #
 parser = argparse.ArgumentParser(description='Raster statistics.')
-parser.add_argument("grid", help="The name of the grid.")
+parser.add_argument("--grid", help="The name of the grid.  If not specified uses grid from layer.", default=None)
 parser.add_argument("-c", "--count_unique_values", help="Count the unique values.", action="store_true")
 parser.add_argument("-cs", "--count_scalar", type=int, default=100, help="A scalar to multiply the grid values by when counting unique values.")
 parser.add_argument("-ca", "--count_above", help="Count the number of values above a cutoff.", action="store_true")
@@ -81,7 +81,8 @@ if db.open(app.config.app_database, app.config.database_port, app.config.databas
      if args.layer_rowid_fk != None:
          layer = slateLayer()
          layer.read_row_from_database_with_rowid(db, args.layer_rowid_fk, True)
-         # args.grid = layer.get_fully_pathed_filename() don't do this, does not support temporary filenames
+         if args.grid == None:
+             args.grid = layer.get_fully_pathed_filename()
      
      #
      # ----- open the grid, read the data, generate stats
