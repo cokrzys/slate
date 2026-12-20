@@ -9,9 +9,9 @@ Web based Geospatial analytics and predictive modeling with a focus on minerals 
 
 ## Objectives
 
-- Data organization framework
+- Data organization
 - Batch processing including full model updates
-- Multi-resolution support
+- Multi-resolution
 
 ## Utilities
 
