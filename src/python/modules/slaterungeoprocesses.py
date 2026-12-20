@@ -269,17 +269,23 @@ class slateRunGeoprocesses:
             #
             sql += "WHERE project_rowid_fk = %(project_rowid_fk)s AND "
             sql += self.args.where
-            sql += " AND sequence < 1000 ORDER BY sequence, name ASC"
+            sql += " AND sequence < 1000" # TODO: Remove hard-code, setup rules for sequence numbers
             parms = {'project_rowid_fk': self.args.project_rowid_fk}
         elif self.args.project_rowid_fk != None:
             #
             # ----- run everything for a project
             #
-            sql += "WHERE project_rowid_fk = %(project_rowid_fk)s AND sequence < 1000 ORDER BY sequence, name ASC"
+            sql += "WHERE project_rowid_fk = %(project_rowid_fk)s AND sequence < 1000"
             parms = {'project_rowid_fk': self.args.project_rowid_fk}
         else:
             algaeApp.error_message('Run criteria not specified.')
             ok = False
+        #
+        # ----- finalize sql
+        #
+        if 'WHERE' in sql:
+            sql += " AND record_status_rowid_fk = (SELECT rowid FROM ref.record_status WHERE name = 'Active')"
+            sql += " ORDER BY sequence, name ASC"
         #
         # ----- connect to the core process log
         #
