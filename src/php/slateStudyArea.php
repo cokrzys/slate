@@ -752,10 +752,10 @@ class slateStudyArea extends algaeTblBase
       $significant_places_layer->sql .= ' WHERE rowid IN (' . $this->significant_places->sql . ')'; 
       
       $significant_places_layer->style[] = 'SYMBOL "circle"';
-      $significant_places_layer->style[] = 'SIZE 12';
+      $significant_places_layer->style[] = 'SIZE 10';
       $significant_places_layer->style[] = 'OUTLINECOLOR 0 0 0';
       
-      // $significant_places_layer->labelitem = 'abbreviation';
+      $significant_places_layer->labelitem = 'abbreviation';
       
       
       $map->addLayer($significant_places_layer);
