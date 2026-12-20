@@ -1,4 +1,3 @@
-#!/bin/bash
 #
 #  slate | Categorical from a shapefile GeoProcess.
 #
