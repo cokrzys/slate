@@ -195,7 +195,7 @@ class slatePlace extends algaeTblNamedObjectBase
     $study_area->setMapBounds($map);
     $map->startMapFile();
     
-    $study_area->addToMap($map);
+    // $study_area->addToMap($map);
     
     $model_filename = $this->getModelFilename();
     if ( ($model_filename != null) && (file_exists($model_filename)) )
@@ -214,22 +214,15 @@ class slatePlace extends algaeTblNamedObjectBase
       
       $style_array = array_merge($lower_array, $upper_array);
       
-      $map->addRasterLayer($model_filename, 'is_model', 'is_model', 1, $study_area->srid_fk, 90, $style_array);
+      $map->addRasterLayer($model_filename, 'is_model', 'Model', 1, $study_area->srid_fk, 90, $style_array);
     }
     
-    $places_layer = new algaeMapLayerPostGIS('Places', 'places', 1, 4326);
-    $places_layer->sql = 'SELECT rowid, name, ST_Transform(location::geometry, 4326) AS geom FROM sp.place';
-    
-    if ( ($study_area->default_place_set->rowid != null) && ($study_area->default_place_set->sql != null) )
-    {
-      $places_layer->sql .= ' WHERE rowid IN (' . $study_area->default_place_set->sql . ')';
-    }
-    $map->addLayer($places_layer);
+    $study_area->addToMap($map);
     
     $map->endMapFile();
     $map->show();
   }
-  
+    
   /**
    * Report details for the object.
    * {@inheritDoc}

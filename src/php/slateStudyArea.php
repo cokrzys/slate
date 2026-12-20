@@ -394,7 +394,8 @@ class slateStudyArea extends algaeTblBase
     algaeTable::writeTwoColumns('Coordinate System', $this->coord_system_name);
     algaeTable::writeTwoColumns('Shapefile', $this->source_file->getHomepageLink($this->source_file->filename), False);
     algaeTable::writeTwoColumns('Mask', $this->geoprocess->getHomepageLink(), False);
-    algaeTable::writeTwoColumns('Default Place Set', $this->default_place_set->getHomepageLink(), False);
+    algaeTable::writeTwoColumns('Default Places', $this->default_place_set->getHomepageLink(), False);
+    algaeTable::writeTwoColumns('Significant Places', $this->significant_places->getHomepageLink(), False);
     // algaeTable::writeTwoColumns('Reference Place', $this->place->getHomepageLink(), False);
     algaeTable::writeTwoColumns('X Min | Max', algaeCore::getFormattedNumber($this->min_x, 0) . ' | ' . algaeCore::getFormattedNumber($this->max_x, 0));
     algaeTable::writeTwoColumns('Y Min | Max', algaeCore::getFormattedNumber($this->min_y, 0) . ' | ' . algaeCore::getFormattedNumber($this->max_y, 0));
@@ -719,11 +720,56 @@ class slateStudyArea extends algaeTblBase
   public function addToMap($map)
   // --------------------------------------------------------------------------
   {
+    //
+    // ----- study area outline
+    //
     if (is_file($this->source_file->filename))
     {
       $style = 'STYLE OUTLINECOLOR 100 100 100 WIDTH 1 END';
       $map->addShapefileLayer($this->source_file->filename,
         '3DPolygon', 'Study Area', 'study_area', 1, $this->srid_fk, True, null, $style);
+    }
+    //
+    // ----- places, all or from default place set
+    //
+    $places_name = 'All Places';
+    $sql = 'SELECT rowid, name, ST_Transform(location::geometry, 4326) AS geom FROM sp.place';    
+    if ( ($this->default_place_set->rowid != null) && ($this->default_place_set->sql != null) )
+    {
+      $sql .= ' WHERE rowid IN (' . $this->default_place_set->sql . ')';
+      $places_name = $this->default_place_set->name;
+    }
+    $places_layer = new algaeMapLayerPostGIS($places_name, 'places', 1, 4326);
+    $places_layer->sql = $sql;
+    $map->addLayer($places_layer);
+    //
+    // ----- significant places
+    //
+    if ( ($this->significant_places->rowid != null) && ($this->significant_places->sql != null) )
+    {      
+      $significant_places_layer = new algaeMapLayerPostGIS($this->significant_places->name, 'significant_places', 1, 4326);
+      $significant_places_layer->sql = 'SELECT rowid, abbreviation, ST_Transform(location::geometry, 4326) AS geom FROM sp.place';
+      $significant_places_layer->sql .= ' WHERE rowid IN (' . $this->significant_places->sql . ')'; 
+      
+      $significant_places_layer->style[] = 'SYMBOL "circle"';
+      $significant_places_layer->style[] = 'SIZE 12';
+      $significant_places_layer->style[] = 'OUTLINECOLOR 0 0 0';
+      
+      // $significant_places_layer->labelitem = 'abbreviation';
+      
+      
+      $map->addLayer($significant_places_layer);
+    }
+    //
+    // ----- gplates domains
+    //
+    $gplates_domains = new slateSourceFile();
+    $gplates_domains->read_row_from_database_with_rowid(493);
+    if (is_file($gplates_domains->filename))
+    {
+      $style = 'STYLE OUTLINECOLOR 0 0 0 WIDTH 1.5 PATTERN 4 4 END END';
+      $map->addShapefileLayer($gplates_domains->filename,
+        '3DPolyline', 'Domains', 'gplates_domains', 1, $this->srid_fk, False, null, $style);
     }
   }
   

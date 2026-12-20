@@ -510,13 +510,9 @@ class slateLayer extends algaeTblBase
     }
     
     $name = pathinfo($this->filename, PATHINFO_FILENAME);
-    $map->addRasterLayer($this->getFullyPathedRasterForWebMap(), $name, $name, 1, $study_area->srid_fk, 60, $style_array);
+    $map->addRasterLayer($this->getFullyPathedRasterForWebMap(), $name, 'Model', 1, $study_area->srid_fk, 70, $style_array);
     
     $study_area->addToMap($map);
-    
-    $places_layer = new algaeMapLayerPostGIS('Places', 'places', 1, 4326);
-    $places_layer->sql = 'SELECT rowid, name, ST_Transform(location::geometry, 4326) AS geom FROM sp.place';
-    $map->addLayer($places_layer);
     
     /**
     $places_layer = new algaeMapLayerPostGIS('MRDS', 'mrds', 1, 4326);
