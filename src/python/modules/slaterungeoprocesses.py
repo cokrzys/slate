@@ -213,6 +213,10 @@ class slateRunGeoprocesses:
                             json.dump(parms, f, ensure_ascii=False, indent=2)
                         
                         command = os.path.join(app.config.scripts_folder, gp.command)
+                        
+                        if self.debug:
+                            print('DEBUG: subprocess command = [' + command + ']')
+                            print('DEBUG: subprocess parameters = [' + parms_filename + ']')
                             
                         process = subprocess.Popen([command, parms_filename], text=True, stdout=subprocess.PIPE)
                         
