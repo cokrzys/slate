@@ -50,5 +50,12 @@ ALTER TABLE sp.study_area ADD COLUMN significant_places_rowid_fk INTEGER REFEREN
 CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
   $$ SELECT CAST('2026.12.14' AS VARCHAR); $$;
   
+-- 2026.12.23
+
+-- Delete and make a new version of slate_delete_geoprocess() function.
+  
+CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
+  $$ SELECT CAST('2026.12.23' AS VARCHAR); $$;
+  
   
   

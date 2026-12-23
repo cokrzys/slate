@@ -136,6 +136,16 @@ BEGIN
 			WHERE l.geoprocess_rowid_fk = rowid_to_delete
     );
     --
+    -- classes
+    --
+    DELETE FROM sp.class WHERE rowid IN
+    (
+			SELECT c.rowid
+			FROM sp.class c
+			INNER JOIN sp.layer l ON c.layer_rowid_fk = l.rowid
+			WHERE l.geoprocess_rowid_fk = 740
+    );
+    --
     -- layers
     --
     DELETE FROM sp.layer WHERE geoprocess_rowid_fk = rowid_to_delete;

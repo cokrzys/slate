@@ -28,6 +28,7 @@
   2026.12.10 | Added default place set to sp.study_area.
   2026.12.14 | Redid sp.map_layer.
                Added significant_places_rowid_fk to sp.study_area.
+  2026.12.23 | Updated slate_delete_geoprocess() function to delete classes.
 
 */
 
@@ -40,7 +41,7 @@ SET client_min_messages TO WARNING;
 -- function to get the version
 --
 CREATE OR REPLACE FUNCTION slate_database_version() RETURNS varchar LANGUAGE SQL AS
-  $$ SELECT CAST('2026.12.10' AS VARCHAR); $$;
+  $$ SELECT CAST('2026.12.23' AS VARCHAR); $$;
   
 --
 -- add PostGIS support
