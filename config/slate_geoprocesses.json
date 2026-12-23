@@ -49,7 +49,12 @@
         "controlId": "place_rowid_fk",
         "prompt": "Place",
         "type": "selectPlace"
-      }  
+      },
+      {
+        "controlId": "layers_rowid_fk",
+        "prompt": "Layers",
+        "type": "selectLayerSet"
+      }
     ]
   },
   {

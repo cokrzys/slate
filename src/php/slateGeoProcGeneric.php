@@ -146,6 +146,13 @@ class slateGeoProcGeneric extends slateGeoProcess
               $this->{$parameter->controlId}, True, 500) .
             $app->getDetailString($note), False);
         }
+        elseif ($parameter->type == 'selectLayerSet')
+        {
+          algaeTable::writeTwoColumns($parameter->prompt,
+            algaeTblCoreStandardQuery::selectForApplication('LayerSet', $parameter->controlId,
+              $this->{$parameter->controlId}, True, 500) .
+              $app->getDetailString($note), False);
+        }
         elseif ($parameter->type == 'selectFromList')
         {
           algaeTable::writeTwoColumns($parameter->prompt,

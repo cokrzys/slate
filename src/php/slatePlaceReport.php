@@ -78,7 +78,7 @@ class slatePlaceReport extends algaeReport
     $sql = '';
     if ($this->place_set_query->sql != null)
     {
-      $sql = ' WHERE m.rowid IN (' . $this->place_set_query->sql . ')';
+      $sql = ' WHERE m.rowid IN (' . slatePlace::getPlaceSetRowidsSQL($this->place_set_query->sql) . ')';
     }
     return $sql;
   }

@@ -488,6 +488,18 @@ class slateCreateSignatures:
         self.layer_rowids = []
         if self.args.layer_rowid_fk != None:
             self.layer_rowids.append(self.args.layer_rowid_fk)
+        elif self.args.layers_sql_rowid != None:
+            lq = algaeTblCoreStandardQuery()
+            lq.read_row_from_database_with_rowid(self.db, self.args.layers_sql_rowid)
+            if lq.rowid != None:
+                data = self.db.get_all(lq.sql, ())
+                if len(data) > 0:
+                    for row in data:
+                        self.layer_rowids.append(row[0])
+                else:
+                    algaeApp.error_message('Standard Query ' + lq.name + ' returned no layer rowids')
+            else:
+                algaeApp.error_message('Problem reading a layer set Standard Query for rowid ' + str(self.args.layers_sql_rowid))
         else:
             self.layer_rowids = self.mask_layer.get_layers_for_project(self.db, self.args.project_rowid_fk, self.args.resolution_rowid_fk)
         if self.layer_rowids != None and len(self.layer_rowids) > 0:

@@ -491,6 +491,7 @@ class slateLayer extends algaeTblBase
         $min = $this->data_min - $buffer;
         $max = $this->data_max + $buffer;
         $middle_break = $this->data_max - 0.13;
+        // $middle_break = $this->data_max - 0.20;
       }
       
       $lower_palette = new algaePalette();

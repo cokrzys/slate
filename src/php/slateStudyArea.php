@@ -764,7 +764,7 @@ class slateStudyArea extends algaeTblBase
     // ----- gplates domains
     //
     $gplates_domains = new slateSourceFile();
-    $gplates_domains->read_row_from_database_with_rowid(493);
+    $gplates_domains->read_row_from_database_with_rowid(1044);
     if (is_file($gplates_domains->filename))
     {
       $style = 'STYLE OUTLINECOLOR 0 0 0 WIDTH 1.5 PATTERN 4 4 END END';

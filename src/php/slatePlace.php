@@ -315,4 +315,18 @@ class slatePlace extends algaeTblNamedObjectBase
     return '';
   }
   
+  /**
+   * Get SQL to select just the place rowids for a set of places.
+   * 
+   * @example $sql = ' WHERE m.rowid IN (' . slatePlace::getPlaceSetRowidsFilter($this->place_set_query->sql) . ')';
+   * @param string $sql SQL that selects a set of places.  Must include a field named rowid referring to a place, 
+   * and may include additional fields.
+   * @return string SQL to select just place rowids.
+   */
+  public static function getPlaceSetRowidsSQL($sql)
+  // --------------------------------------------------------------------------
+  {
+    return "SELECT rowid FROM (" . $sql . ") pssql";
+  }
+  
 }
