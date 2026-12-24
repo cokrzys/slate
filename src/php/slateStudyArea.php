@@ -439,10 +439,16 @@ class slateStudyArea extends algaeTblBase
     global $app;
     if ($this->min_x != null)
     {
-      echo 'Prototypes for the study area extents and current resolution.<p />';
+      echo 'Prototypes for the study area and current resolution.<p />';
       echo '<pre>';
       echo 'gdal_grid -txe ', algaeCore::getFormattedNumber($this->min_x, 0, null, ''), ' ', algaeCore::getFormattedNumber($this->max_x, 0, null, '');
       echo ' -tye ', algaeCore::getFormattedNumber($this->min_y, 0, null, ''), ' ', algaeCore::getFormattedNumber($this->max_y, 0, null, '');
+      $res = $app->getResolution();
+      echo ' -tr ', algaeCore::getFormattedNumber($res, 0, null, ''), ' ', algaeCore::getFormattedNumber($res, 0, null, '');
+      echo '<p />';
+      echo '# with a buffer of ', algaeCore::getFormattedNumber($this->buffer, 0, null, ''), '<p />';
+      echo 'gdal_grid -txe ', algaeCore::getFormattedNumber($this->min_x - $this->buffer, 0, null, ''), ' ', algaeCore::getFormattedNumber($this->max_x + $this->buffer, 0, null, '');
+      echo ' -tye ', algaeCore::getFormattedNumber($this->min_y - $this->buffer, 0, null, ''), ' ', algaeCore::getFormattedNumber($this->max_y + $this->buffer, 0, null, '');
       $res = $app->getResolution();
       echo ' -tr ', algaeCore::getFormattedNumber($res, 0, null, ''), ' ', algaeCore::getFormattedNumber($res, 0, null, '');
       echo '<p />';
