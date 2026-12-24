@@ -363,11 +363,13 @@ class slateProject extends algaeTblNamedObjectBase
       array('#overview_tab', 'Overview'),
       // array('#shapefiles_tab', 'Raw Data'),
       array('#study_area_tab', 'Study Area'),
+      array('#command_prototypes_tab', 'Command Prototypes'),
       array('#file_size_estimates', 'File Size Estimates')
       // array('#map_tab', 'Map'),
       // array('#build_tab', 'Processing'),
       // array('#layers_tab', 'Layers')
     ));
+    $sa = new slateStudyArea();
     //
     // ----- overview_tab
     //
@@ -378,8 +380,13 @@ class slateProject extends algaeTblNamedObjectBase
     // ----- study_area_tab
     //
     echo '<div id="study_area_tab">';
-    $sa = new slateStudyArea();
     $sa->reportDetailsForProject($this->rowid);
+    echo '</div>';
+    //
+    // ----- command_prototypes_tab
+    //
+    echo '<div id="command_prototypes_tab">';
+    $sa->reportCommandPrototypes();
     echo '</div>';
     //
     // ----- file_size_estimates

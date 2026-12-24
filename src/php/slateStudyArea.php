@@ -433,6 +433,26 @@ class slateStudyArea extends algaeTblBase
     // $this->getThumbnailSize();
   }
   
+  public function reportCommandPrototypes()
+  // --------------------------------------------------------------------------
+  {
+    global $app;
+    if ($this->min_x != null)
+    {
+      echo 'Prototypes for the study area extents and current resolution.<p />';
+      echo '<pre>';
+      echo 'gdal_grid -txe ', algaeCore::getFormattedNumber($this->min_x, 0, null, ''), ' ', algaeCore::getFormattedNumber($this->max_x, 0, null, '');
+      echo ' -tye ', algaeCore::getFormattedNumber($this->min_y, 0, null, ''), ' ', algaeCore::getFormattedNumber($this->max_y, 0, null, '');
+      $res = $app->getResolution();
+      echo ' -tr ', algaeCore::getFormattedNumber($res, 0, null, ''), ' ', algaeCore::getFormattedNumber($res, 0, null, '');
+      echo '<p />';
+      echo '</pre>';
+      echo '<a target="_blank" href="https://gdal.org/en/stable/programs/gdal_grid.html">gdal_grid reference</a></p>';
+      
+      
+    }
+  }
+  
   public function reportDetailsForProject($project_rowid_fk)
   // --------------------------------------------------------------------------
   {
@@ -444,7 +464,7 @@ class slateStudyArea extends algaeTblBase
     else 
     {
       $setup_link = $app->getPageLink($this->editpage . '?project_rowid_fk=' . $project_rowid_fk,
-        'Setup the Study Area', algaeAccess::ROLE_WRITE, $app->config->app_name, '') . '<p />';
+        'Setup Study Area', algaeAccess::ROLE_WRITE, $app->config->app_name, '') . '<p />';
       echo $setup_link;
     }
   }
