@@ -49,6 +49,7 @@ class slateApp extends algaeApp
   {
     parent::addAppSpecificClasses();
     require_once 'slateConfig.php';
+    require_once 'slatePage.php';
     require_once 'refDataDistribution.php';
     require_once 'refDataGroup.php';
     require_once 'refDataLocation.php';
