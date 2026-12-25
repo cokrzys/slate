@@ -406,7 +406,9 @@ class slateSourceData extends algaeTblBase
     //
     echo '<div id="files_tab">';
     $this->refreshFilesList();
-    slateFolder::reportFiles($this->getDirectory());
+    $sf = new slateSourceFile();
+    $sf->reportFilesForDataSource($this);
+    // slateFolder::reportFiles($this->getDirectory());
     echo '</div>';
     //
     // ----- end tabs
@@ -471,6 +473,39 @@ class slateSourceData extends algaeTblBase
     echo $num_added, ' file(s) added, ', $num_updated, ' updated.<p />';
   }
   
+  protected function deleteRecordsForMissingFiles()
+  // --------------------------------------------------------------------------
+  {
+    $sf = new slateSourceFile();
+    $sql = $sf->get_sql(True);
+    $sql .= " WHERE $sf->table_name.source_data_rowid_fk = $1";
+    $data = algaeDB::getArray($sql, array($this->rowid));
+    if (count($data) > 0)
+    {
+      $num_deleted = 0;
+      //
+      // ----- loop through the results
+      //
+      $o = new slateSourceFile();
+      foreach ($data as $row)
+      {
+        $o->init();
+        $o->read_row_from_database_with_rowid($row[0]);
+        if (! file_exists($o->filename))
+        {
+          if ($o->delete())
+          {
+            $num_deleted += 1;
+          }
+        }
+      }
+      if ($num_deleted > 0)
+      {
+        echo $num_deleted, ' records for missing file(s) deleted.<p />';
+      }
+    }
+  }
+  
   public function refreshFilesList()
   // --------------------------------------------------------------------------
   {
@@ -482,6 +517,7 @@ class slateSourceData extends algaeTblBase
     {
       $this->scanDirectory($this->getDirectory());
     }
+    $this->deleteRecordsForMissingFiles();
   }
   
   protected function checkStudyAreaUse()

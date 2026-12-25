@@ -179,6 +179,56 @@ class slateSourceFile extends algaeTblBase
     }
   }
   
+  public function reportFilesForDataSource($data_source)
+  // --------------------------------------------------------------------------
+  {
+    $fc = new slateFolder();
+    $sql = $this->get_sql(True);
+    $sql .= " WHERE $this->table_name.source_data_rowid_fk = $1";
+    $data = algaeDB::getArray($sql, array($data_source->rowid));
+    if (count($data) > 0)
+    {
+      //
+      // ----- initial the table
+      //
+      $tableId = 'filesTable';
+      algaeTable::initTablesorterJavascript($tableId, '[[1,0]]');
+      algaeTable::start($tableId, 'tablesorter', 'width:100%;');
+      //
+      // ----- table header
+      //
+      $header_array = array(
+        array('Rowid', '10%'),
+        array('Filename', '20%'),
+        array('Action', '10%'),
+        array('Size (bytes)', '15%'),
+        array('Extension', '10%')
+      );
+      algaeTable::writeHeader($header_array, True);
+      //
+      // ----- loop through the results
+      //
+      $o = new slateSourceFile();
+      foreach ($data as $row)
+      {
+        $o->init();
+        $o->read_row_from_database_with_rowid($row[0]);
+        echo '<tr>';
+        algaeTable::writeData($o->rowid, False);
+        algaeTable::writeData($o->filename, False);
+        algaeTable::writeData($fc->getFileActions($o->filename), False);
+        algaeTable::writeData(algaeCore::getFormattedNumber($o->size_bytes, 0));
+        algaeTable::writeData(pathinfo($o->filename, PATHINFO_EXTENSION));
+        echo '</tr>';
+      }
+      algaeTable::end();
+    }
+    else 
+    {
+      echo 'No file records for data source ', $data_source->name, '<p />';
+    }
+  }
+  
 }
 
 

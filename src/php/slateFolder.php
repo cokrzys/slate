@@ -44,7 +44,7 @@ class slateFolder
    * Get menu options for a file.  Actions depend on the file type.
    * @param string $filename Filename to get actions for.
    */
-  protected function getFileActions($filename)
+  public function getFileActions($filename)
   // --------------------------------------------------------------------------
   {
     global $app;
