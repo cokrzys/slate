@@ -37,7 +37,6 @@ class refDataType extends algaeTblReferenceBase
   {
     parent::init();
     $this->table_name = 'ref.data_type';
-    $this->homepage = 'data_type.php';
     $this->editpage = 'edit_data_type.php';
     $this->itemName = 'Data Type';
     $this->min_value = null;

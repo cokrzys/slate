@@ -35,7 +35,6 @@ class refDataGroup extends algaeTblReferenceBase
   {
     parent::init();
     $this->table_name = 'ref.data_group';
-    $this->homepage = 'data_group.php';
     $this->editpage = 'edit_data_group.php';
     $this->itemName = 'Data Group';
   }

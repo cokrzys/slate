@@ -19,24 +19,7 @@
   require_once 'slateApp.php';
   $app = new slateApp();
   //
-  // ----- check login and rights
-  //
-  algaeAccess::isLoggedIn();
-  $app->readRoles();
-  $app->isSufficientRights(algaeAccess::ROLE_READ, $app->config->app_name);
-  //
-  // ----- initial the html page
-  //
-  $title = 'TODO';
-  $app->startPage($title);
-  $app->showHeader($title);
-  //
   // ----- page content
   //
-  $o = new slatePage();
-  $o->show();
-  //
-  // ----- finish up and close page
-  //
-  $app->showFooter();
-  $app->closePage();
+  $o = new algaePage();
+  $o->load();

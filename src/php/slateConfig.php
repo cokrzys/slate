@@ -28,6 +28,7 @@ class slateConfig extends algaeConfig
     $this->app_name = 'slate';
     $this->app_database = 'slate';
     $this->app_folder = 'slate';
+    $this->app_base_page = 'sp.php';
     $this->config_path = $this->getAppConfigParameter($this->app_name, 'configPath');
     $this->show_query_link = True;
     //

@@ -14,6 +14,16 @@
 class slatePage
 {
   
+  const HOMEPAGE = 'h';
+  const EDITPAGE = 'e';
+  const REPORTPAGE = 'r';
+  
+  const CLASSTAG = 'c';
+  const PAGETYPETAG = 'p';
+  const ROWIDTAG = 'rowid';  # TODO: change when source pages are updated
+  
+  const BASEPAGE = 'sp.php';
+  
   /**
    * Constructor.
    */
@@ -22,16 +32,82 @@ class slatePage
   {
   }
   
-  public function show()
+  public static function getPage($class, $type, $rowid = null)
   // --------------------------------------------------------------------------
   {
-    if (isset($_REQUEST['class']))
+    $p = slatePage::BASEPAGE; 
+    $p .= '?' . slatePage::CLASSTAG . '=' . get_class($class);;
+    $p .= '&' . slatePage::PAGETYPETAG . '=' . $type;
+    if ($rowid != null)
     {
-      $o = new $_REQUEST['class']();
-      if (isset($o))
+      $p .= '&' . slatePage::ROWIDTAG . '=' . $rowid;
+    }
+    return $p;
+  }
+  
+  protected function start($title, $role)
+  // --------------------------------------------------------------------------
+  {
+    global $app;
+    //
+    // ----- check login and rights
+    //
+    algaeAccess::isLoggedIn();
+    $app->readRoles();
+    $app->isSufficientRights($role, $app->config->app_name);
+    //
+    //
+    //
+    $app->startPage($title);
+    $app->showHeader($title);
+  }
+  
+  protected function end()
+  // --------------------------------------------------------------------------
+  {
+    global $app;
+    $app->showFooter();
+    $app->closePage();
+  }
+  
+  public function load()
+  // --------------------------------------------------------------------------
+  {
+    //
+    //
+    //
+    if ( (isset($_REQUEST[slatePage::CLASSTAG])) && (isset($_REQUEST[slatePage::PAGETYPETAG])) )
+    {
+      if (class_exists($_REQUEST[slatePage::CLASSTAG]))
       {
-        $o->showHomepage();
+        $o = new $_REQUEST[slatePage::CLASSTAG]();
+        if (isset($o))
+        {
+          $page_type = $_REQUEST[slatePage::PAGETYPETAG];
+          //
+          // ----- homepage
+          //
+          if ($page_type == slatePage::HOMEPAGE)
+          {
+            $this->start($o->itemName, algaeAccess::ROLE_READ);
+            echo $this->getPage($o, slatePage::HOMEPAGE), '<p />';
+            $o->showHomepage();
+            $this->end();
+          }
+          else 
+          {
+            echo 'Unsupported page type.<p />';
+          }
+        }
       }
+      else 
+      {
+        echo 'Object does not exist.<p />';
+      }
+    }
+    else 
+    {
+      echo 'Missing required parameters.<p />';
     }
   }
   

@@ -37,7 +37,6 @@ class refDataDistribution extends algaeTblReferenceBase
   {
     parent::init();
     $this->table_name = 'ref.data_distribution';
-    $this->homepage = 'data_distribution.php';
     $this->editpage = 'edit_data_distribution.php';
     $this->itemName = 'Data Distribution';
   }
