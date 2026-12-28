@@ -113,19 +113,31 @@ class slateGeoProcGeneric extends slateGeoProcess
       echo '<p />'; 
       foreach ($this->parameters_from_config as $parameter)
       {
+        $default = $this->{$parameter->controlId};
+        if ( (! isset($default)) && (property_exists($parameter, 'default')) )
+        {
+          $default = $parameter->default;
+        }
         $note = null;
         if (property_exists($parameter, 'note'))
         {
           $note = $parameter->note;
         }
+        # TODO: Replace all $this->{$parameter->controlId} defaults with $default
         //
         //
         //
         if ($parameter->type == 'textInput')
         {
           algaeTable::writeTwoColumns($parameter->prompt, 
-            algaeForm::inputText($parameter->controlId, $this->{$parameter->controlId}, 40) .
+            algaeForm::inputText($parameter->controlId, $default, 60) .
               $app->getDetailString($note), False);
+        }
+        elseif ($parameter->type == 'outputPrefix')
+        {
+          algaeTable::writeTwoColumns($parameter->prompt,
+            algaeForm::inputText($parameter->controlId, $this->{$parameter->controlId}, 60) .
+            $app->getDetailString($app->getFilenameTemplate()), False);
         }
         elseif ($parameter->type == 'selectDataset') 
         {

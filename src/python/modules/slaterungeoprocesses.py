@@ -133,6 +133,7 @@ class slateRunGeoprocesses:
                         parms['max_x'] = study_area.max_x
                         parms['min_y'] = study_area.min_y
                         parms['max_y'] = study_area.max_y
+                        parms['buffer'] = study_area.buffer
                         parms['minLat'] = study_area.min_x
                         parms['maxLat'] = study_area.max_x
                         parms['minLong'] = study_area.min_y

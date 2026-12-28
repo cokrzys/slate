@@ -452,6 +452,14 @@ class slateStudyArea extends algaeTblBase
       $res = $app->getResolution();
       echo ' -tr ', algaeCore::getFormattedNumber($res, 0, null, ''), ' ', algaeCore::getFormattedNumber($res, 0, null, '');
       echo '<p />';
+      
+      $ll_decimals = 4;
+      echo 'WHERE longitude >= ', algaeCore::getFormattedNumber($this->min_long, $ll_decimals, null, '');
+      echo ' AND longitude <= ', algaeCore::getFormattedNumber($this->max_long, $ll_decimals, null, '');
+      echo ' AND latitude >= ', algaeCore::getFormattedNumber($this->min_lat, $ll_decimals, null, '');
+      echo ' AND latitude <= ', algaeCore::getFormattedNumber($this->max_lat, $ll_decimals, null, '');
+      echo '<p />';
+      
       echo '</pre>';
       echo '<a target="_blank" href="https://gdal.org/en/stable/programs/gdal_grid.html">gdal_grid reference</a></p>';
       

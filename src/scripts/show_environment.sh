@@ -36,6 +36,7 @@ echo 'XMIN                      : '$XMIN
 echo 'XMAX                      : '$XMAX
 echo 'YMIN                      : '$YMIN
 echo 'YMAX                      : '$YMAX
+echo 'BUFFER                    : '$BUFFER
 echo 'RESOLUTION                : '$RESOLUTION
 echo 'RESOLUTION_FOLDER         : '$RESOLUTION_FOLDER
 echo 'RESOLUTION_NAME           : '$RESOLUTION_NAME

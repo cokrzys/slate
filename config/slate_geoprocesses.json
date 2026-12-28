@@ -72,8 +72,7 @@
       {
         "controlId": "output_prefix",
         "prompt": "Output Prefix",
-        "type": "textInput"
-      },
+        "type": "outputPrefix"      },
       {
         "controlId": "combination_method",
         "prompt": "Combination Method",
@@ -114,6 +113,31 @@
         "prompt": "Places",
         "type": "selectPlaceSet"
       }  
+    ]
+  },
+  {
+    "name": "Grid PostGIS Data",
+    "uniqueId": "gp007",
+    "command": "grid_postgis_data.sh",
+    "description": "Create a grid from point data stored in PostGIS.",
+    "parameters": 
+    [
+      {
+        "controlId": "sql",
+        "prompt": "SQL",
+        "type": "sqlTextBox"
+      },
+      {
+        "controlId": "output_prefix",
+        "prompt": "Output Prefix",
+        "type": "outputPrefix"
+      },
+      {
+        "controlId": "algorithim",
+        "prompt": "Algorithim",
+        "type": "textInput",
+        "default": "nearest:radius1=75000.0:radius2=75000.0:angle=0.0"
+      }
     ]
   }
 ]
