@@ -19,6 +19,7 @@ from algaeapp import algaeApp
 from algaedb import algaeDB
 from algaetblbase import algaeTblBase
 from algaetblcoreprocess import algaeTblCoreProcess
+from algaetblcorestandardquery import algaeTblCoreStandardQuery
 from algaetblrecordstatus import algaeTblRecordStatus
 
 from refdatadistribution import refDataDistribution
@@ -28,6 +29,7 @@ from refunits import refUnits
 from slateproject import slateProject
 from slatesourcedata import slateSourceData
 from slatesourcefile import slateSourceFile
+from pandas.io import sql
 
 class slateGeoProcess(algaeTblBase):
 
@@ -87,6 +89,16 @@ class slateGeoProcess(algaeTblBase):
         if self.parameters != None:
             j = json.loads(self.parameters)
             for key, value in j.items():
+                #
+                # ----- if the key is sql (contains sql or similar)
+                #       check if it's a standard query and convert to final sql
+                #
+                if key == 'sql':
+                    sql = algaeTblCoreStandardQuery.get_final_query(db, value)
+                    value = sql
+                    if self.debug:
+                        print('SQL from algaeTblCoreStandardQuery.get_final_query() = ' + sql)
+                        print('Updated value sql = ' + value)
                 #
                 # ----- replace newlines and tabs specifically with a space
                 #       setup initially to handle sql statements being fed to gdal_rasterize

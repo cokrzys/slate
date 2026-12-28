@@ -137,7 +137,14 @@
         "prompt": "Algorithim",
         "type": "textInput",
         "default": "nearest:radius1=75000.0:radius2=75000.0:angle=0.0"
-      }
+      },
+      {
+        "controlId": "resampling_method",
+        "prompt": "Resampling Method",
+        "type": "selectFromList",
+        "list": ["average", "max", "min", "mode"],
+        "default": "mode"
+      } 
     ]
   }
 ]

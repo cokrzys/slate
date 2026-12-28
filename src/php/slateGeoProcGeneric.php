@@ -168,7 +168,7 @@ class slateGeoProcGeneric extends slateGeoProcess
         elseif ($parameter->type == 'selectFromList')
         {
           algaeTable::writeTwoColumns($parameter->prompt,
-            algaeForm::selectWithArray($parameter->controlId, $this->{$parameter->controlId}, $parameter->list) .
+            algaeForm::selectWithArray($parameter->controlId, $default, $parameter->list) .
               $app->getDetailString($note), False);
         }
       }
