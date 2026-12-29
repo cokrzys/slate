@@ -57,7 +57,7 @@ class slateQuantifyRelationships:
                 INNER JOIN sp.layer l ON s.layer_rowid_fk = l.rowid
                 WHERE s.layer_rowid_fk = %(layer_rowid_fk)s AND l.resolution_rowid_fk = %(resolution_rowid_fk)s
                   AND s.place_rowid_fk IN ("""
-        sql += standard_query.sql + ")"
+        sql += slatePlace.getPlaceSetRowidsSQL(standard_query.sql) + ")"
         parms = {'layer_rowid_fk': layer.rowid, 'resolution_rowid_fk': self.resolution.rowid}
         #
         # ----- if optional field_rowid_fk read data from a value field as well

@@ -68,6 +68,18 @@ class slatePlace(algaeTblNamedObjectBase):
             filename = self.signature_model_basename + '_' + resolution.folder + '.tiff'
             filename = os.path.join(self.get_directory(resolution.folder), filename)
         return filename
+    
+    @staticmethod
+    def getPlaceSetRowidsSQL(sql):
+    # ------------------------------------------------------------------------------
+        """
+        Get SQL to select just the place rowids for a set of places.
+        
+        @example sql = ' WHERE m.rowid IN (' + slatePlace.getPlaceSetRowidsFilter(sql) + ')'
+        @param string sql SQL that selects a set of places.  Must include a field named rowid referring to a place and may include additional fields.
+        @return string SQL to select just place rowids.
+        """
+        return "SELECT rowid FROM (" + sql + ") pssql"
         
             
         
