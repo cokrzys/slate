@@ -138,7 +138,7 @@ class slateGeoProcess extends algaeTblBase
   {
   }
   
-  public function getRunLink($addMenuSeparator = True, $label = 'Run', $extra_parameters = '', $openInNewTab = False)
+  public function getRunLink($addMenuSeparator = True, $label = 'Run', $extra_parameters = '', $openInNewTab = True)
   // --------------------------------------------------------------------------
   {
     global $app;

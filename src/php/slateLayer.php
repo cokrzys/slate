@@ -190,7 +190,7 @@ class slateLayer extends algaeTblBase
       // ----- initial the table
       //
       $tableId = $this->getDefaultRecordsTableId($tableId);
-      algaeTable::initTablesorterJavascript($tableId, '[[4,0]]', True, "headers: {5: {sorter:'milDate'} }");
+      algaeTable::initTablesorterJavascript($tableId, '[[1,1]]', True, "headers: {5: {sorter:'milDate'} }");
       algaeTable::start($tableId, 'tablesorter', 'width:100%;');
       //
       // ----- table header
@@ -227,7 +227,7 @@ class slateLayer extends algaeTblBase
         
         $name = pathinfo($l->filename, PATHINFO_FILENAME);
         algaeTable::writeData($l->rowid);
-        algaeTable::writeData($l->getHomepageLink($name) . $app->config->menu_separator . algaeFile::getDownloadLink($l->getFullyPathedFilename()), False);
+        algaeTable::writeData($l->getHomepageLink($name, null, True) . $app->config->menu_separator . algaeFile::getDownloadLink($l->getFullyPathedFilename()), False);
         algaeTable::writeData(algaeCore::getColorBlock($l->geoprocess->data_group->html_color, True, $l->geoprocess->data_group->name), False);
         algaeTable::writeData($l->geoprocess->getHomepageLink(), False);
         algaeTable::writeData($l->resolution->name);
