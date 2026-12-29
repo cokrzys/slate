@@ -37,7 +37,6 @@ class refUnits extends algaeTblReferenceBase
   {
     parent::init();
     $this->table_name = 'ref.units';
-    $this->homepage = 'units.php';
     $this->editpage = 'edit_units.php';
     $this->itemName = 'Units';
     $this->itemNamePlural = 'Units';

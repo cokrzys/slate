@@ -38,7 +38,6 @@ class slatePlace extends algaeTblNamedObjectBase
   {
     parent::init();
     $this->table_name = 'sp.place';
-    $this->homepage = 'place.php';
     $this->editpage = 'edit_place.php';
     $this->browsepage = 'browse_places.php';
     $this->deletepage = 'delete_place.php';

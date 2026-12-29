@@ -37,7 +37,6 @@ class refResolution extends algaeTblReferenceBase
     parent::init();
     $this->table_name = 'ref.resolution';
     $this->folder = null;
-    $this->homepage = 'resolution.php';
     $this->editpage = 'edit_resolution.php';
     $this->itemName = 'Resolution';
     $this->folder = null;

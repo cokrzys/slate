@@ -38,7 +38,6 @@ class refFileFormat extends algaeTblBase
   {
     parent::init();
     $this->table_name = 'ref.file_format';
-    $this->homepage = 'file_format.php';
     $this->editpage = 'edit_file_format.php';
     $this->itemName = 'File Format';
     $this->record_status = new algaeTblRecordStatus();

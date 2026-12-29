@@ -32,7 +32,6 @@ class refFileGroup extends algaeTblReferenceBase
   {
     parent::init();
     $this->table_name = 'ref.file_group';
-    $this->homepage = 'file_group.php';
     $this->editpage = 'edit_file_group.php';
     $this->itemName = 'File Group';
   }
