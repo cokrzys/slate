@@ -146,5 +146,24 @@
         "default": "mode"
       } 
     ]
+  },
+  {
+    "name": "Quantify Relationships",
+    "uniqueId": "gp008",
+    "command": "quantify_relationships.sh",
+    "description": "Quantify relationships between a set of places and data layers.",
+    "parameters": 
+    [
+      {
+        "controlId": "places_rowid_fk",
+        "prompt": "Places",
+        "type": "selectPlaceSet"
+      },
+      {
+        "controlId": "weight_field_rowid_fk",
+        "prompt": "Weight Field",
+        "type": "selectField"
+      } 
+    ]
   }
 ]

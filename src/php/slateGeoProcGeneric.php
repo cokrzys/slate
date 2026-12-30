@@ -171,6 +171,13 @@ class slateGeoProcGeneric extends slateGeoProcess
             algaeForm::selectWithArray($parameter->controlId, $default, $parameter->list) .
               $app->getDetailString($note), False);
         }
+        elseif ($parameter->type == 'selectField')
+        {
+          $field = new algaeTblField();
+          algaeTable::writeTwoColumns($parameter->prompt,
+            $field->selectNumericFields($parameter->controlId, $default) .
+            $app->getDetailString($note), False);
+        }
       }
     }
   }

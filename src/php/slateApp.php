@@ -23,6 +23,9 @@ class slateApp extends algaeApp
   const RESOLUTION_X = 4;
   const RESOLUTION_Y = 5;
   
+  const DEFAULT_PLACE_SET_NAME = 0;
+  const DEFAULT_PLACE_SET_SQL = 1;
+  
   /**
    * Constructor.
    */
@@ -70,7 +73,6 @@ class slateApp extends algaeApp
     require_once 'slateGeoProcProximity.php';
     require_once 'slateGeoProcProximityFromPostGIS.php';
     require_once 'slateGeoProcSignatures.php';
-    require_once 'slateGeoProcQuantifyRelationships.php';
     require_once 'slateGeoProcCategorical.php';
     require_once 'slateGeoProcGeneric.php';
     require_once 'slateLayer.php';
@@ -281,6 +283,48 @@ class slateApp extends algaeApp
               WHERE project_rowid_fk = $1";
       return algaeDB::getScalarString($sql, array($project_rowid_fk));
     }
+  }
+  
+  public function getDefaultPlaceSetParameter($parameter)
+  // --------------------------------------------------------------------------
+  {
+    $project_rowid_fk = $this->getCurrentProjectRowid();
+    if ( ($project_rowid_fk != null) && ($project_rowid_fk > 0) )
+    {
+      $sa = new slateStudyArea();
+      $sa->readRowFromDatabaseWithProjectRowid($project_rowid_fk);
+      if ( ($sa->rowid != null) && ($sa->rowid > 0) )
+      {
+        if ($sa->default_place_set->sql != null)
+        {
+          if ($parameter == slateApp::DEFAULT_PLACE_SET_SQL)
+          {
+            return slatePlace::getPlaceSetRowidsSQL($sa->default_place_set->sql);
+          }
+          elseif ($parameter == slateApp::DEFAULT_PLACE_SET_NAME)
+          {
+            return $sa->default_place_set->name;
+          }
+          else 
+          {
+            algaeApp::errorMessage('Unsupported parameter ' + strval($parameter) + '.');
+          }
+        }
+      }
+    }
+    return null;
+  }
+  
+  public function getDefaultPlaceSetName()
+  // --------------------------------------------------------------------------
+  {
+    return $this->getDefaultPlaceSetParameter(slateApp::DEFAULT_PLACE_SET_NAME);
+  }
+  
+  public function getDefaultPlaceSetSQL()
+  // --------------------------------------------------------------------------
+  {
+    return $this->getDefaultPlaceSetParameter(slateApp::DEFAULT_PLACE_SET_SQL);
   }
   
 }

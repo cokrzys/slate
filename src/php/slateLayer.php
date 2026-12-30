@@ -325,7 +325,7 @@ class slateLayer extends algaeTblBase
     }
     // $this->writeFileDownloadPair('Overlay', $this->getFullyPathedOverlayFilename());
     algaeTable::writeTwoColumns('Units', $this->geoprocess->units->name);
-    algaeTable::writeTwoColumns('Description', algaeCore::getStringWithLinks($this->geoprocess->description));
+    algaeTable::writeTwoColumns('Description', algaeCore::getStringWithLinks($this->geoprocess->description), False);
     algaeTable::writeTwoColumns('Calc Begin (UTC)', $this->calc_begin_utc);
     algaeTable::writeTwoColumns('Calc End (UTC)', $this->calc_end_utc);
     #

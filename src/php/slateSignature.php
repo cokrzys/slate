@@ -179,9 +179,17 @@ class slateSignature extends algaeTblBase
   public static function reportSignaturesForLayer($layer_rowid_fk)
   // --------------------------------------------------------------------------
   {
+    global $app;
     $sql = "SELECT rowid
             FROM sp.signature
             WHERE layer_rowid_fk = $1";
+    
+    $default_place_set_sql = $app->getDefaultPlaceSetSQL();
+    if ($default_place_set_sql != null)
+    {
+      $sql .= ' AND place_rowid_fk IN (' . $default_place_set_sql . ')';
+    }
+    
     $data = algaeDB::getArray($sql, array($layer_rowid_fk));
     
     $ss = new slateSignature();
@@ -189,6 +197,10 @@ class slateSignature extends algaeTblBase
     
     if (count($data) > 0)
     {
+      if ($default_place_set_sql != null)
+      {
+        echo 'Signatures for ', $app->getDefaultPlaceSetName(), '<p />';
+      }
       //
       // ----- initial the table
       //

@@ -97,7 +97,6 @@ class slateGeoProcess extends algaeTblBase
     $this->available_geoprocesses[] = array('Proximity from PostGIS', 'edit_proximity_from_postgis.php');
     $this->available_geoprocesses[] = array('Proximity from Raster', 'edit_proximity_from_raster.php');
     $this->available_geoprocesses[] = array('Proximity from Shapefile', 'edit_proximity_from_vector.php');
-    $this->available_geoprocesses[] = array('Quantify Relationships', 'edit_quantify_relationships.php');
     // $this->available_geoprocesses[] = array('Re-Project Shapefile', 'edit_reproject_shapefile.php');
     // $this->available_geoprocesses[] = array('Similarity Model', 'edit_similarity_model.php');
     // $this->available_geoprocesses[] = array('Subset Shapefile', 'edit_subset_shapefile.php');
@@ -210,7 +209,7 @@ class slateGeoProcess extends algaeTblBase
     // algaeTable::writeTwoColumns('Results', $this->process->getResultsLink(), False);
     // algaeTable::writeTwoColumns('Parameters', $this->parameters);
     algaeTable::writeTwoColumns('Folder', $this->getDirectory());
-    algaeTable::writeTwoColumns('Notes', $this->description);
+    algaeTable::writeTwoColumns('Notes', algaeCore::getStringWithLinks($this->description), False);
     algaeTable::writeTwoColumns('PHP Class', $this->php_class, False);
     $this->record_status->writeAsTwoColumns();
     algaeTable::writeTwoColumns('Created', $this->timestamp_loaded_utc);
