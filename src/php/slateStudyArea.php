@@ -770,7 +770,7 @@ class slateStudyArea extends algaeTblBase
     $sql = 'SELECT rowid, name, ST_Transform(location::geometry, 4326) AS geom FROM sp.place';    
     if ( ($this->default_place_set->rowid != null) && ($this->default_place_set->sql != null) )
     {
-      $sql .= ' WHERE rowid IN (' . $this->default_place_set->sql . ')';
+      $sql .= ' WHERE rowid IN (' . slatePlace::getPlaceSetRowidsSQL($this->default_place_set->sql) . ')';
       $places_name = $this->default_place_set->name;
     }
     $places_layer = new algaeMapLayerPostGIS($places_name, 'places', 1, 4326);
