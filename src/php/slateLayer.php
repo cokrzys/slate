@@ -285,7 +285,8 @@ class slateLayer extends algaeTblBase
     global $app;
     if (file_exists($filename))
     {
-      algaeTable::writeTwoColumns($label, $filename . $app->config->menu_separator .
+      
+      algaeTable::writeTwoColumns($label, pathinfo($filename, PATHINFO_FILENAME) . $app->config->menu_separator .
         algaeFile::getDownloadLink($filename), False);
     }
   }
@@ -308,7 +309,11 @@ class slateLayer extends algaeTblBase
     
     algaeTable::start('layerDetailsTable', 'algae_table', 'width:60%');
     algaeTable::writeHeader(array(), False);
-    algaeTable::writeTwoColumns('Data', '<b>' . $this->filename . '</b>' . $app->config->menu_separator .
+    algaeTable::writeTwoColumns('Layer', $this->geoprocess->getHomepageLink() . $this->geoprocess->getRunLink(), False);
+    algaeTable::writeTwoColumns('Data Group', algaeCore::getColorBlock($this->geoprocess->data_group->html_color, True, $this->geoprocess->data_group->name), False);
+    algaeTable::writeTwoColumns('Resolution', $this->resolution->name);
+    algaeTable::writeTwoColumns('Folder', $this->geoprocess->getDirectory($this->resolution->folder));
+    algaeTable::writeTwoColumns('Data', $this->filename . $app->config->menu_separator .
       algaeFile::getDownloadLink($this->getFullyPathedFilename()), False);
     #
     #
@@ -318,7 +323,9 @@ class slateLayer extends algaeTblBase
     {
       $this->writeFileDownloadPair('Colored', $this->getFullyPathedColoredFilename());
     }
-    $this->writeFileDownloadPair('Overlay', $this->getFullyPathedOverlayFilename());
+    // $this->writeFileDownloadPair('Overlay', $this->getFullyPathedOverlayFilename());
+    algaeTable::writeTwoColumns('Units', $this->geoprocess->units->name);
+    algaeTable::writeTwoColumns('Description', algaeCore::getStringWithLinks($this->geoprocess->description));
     algaeTable::writeTwoColumns('Calc Begin (UTC)', $this->calc_begin_utc);
     algaeTable::writeTwoColumns('Calc End (UTC)', $this->calc_end_utc);
     #
@@ -332,9 +339,6 @@ class slateLayer extends algaeTblBase
         algaeFile::getDownloadLink($this->getFullyPathedFilename() . '.xml'), False);
     }
     */
-    algaeTable::writeTwoColumns('GeoProcess', $this->geoprocess->getHomepageLink() . $this->geoprocess->getRunLink(), False);
-    algaeTable::writeTwoColumns('Data Group', algaeCore::getColorBlock($this->geoprocess->data_group->html_color, True, $this->geoprocess->data_group->name), False);
-    algaeTable::writeTwoColumns('Resolution', $this->resolution->name);
     
     $page = algaeCore::getFullPath($app->config->algae_root_url, 'view_text_file.php');
     algaeTable::writeTwoColumns('Map File', $map->getMapFilename() . $app->config->menu_separator . 
