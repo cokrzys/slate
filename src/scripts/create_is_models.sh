@@ -30,12 +30,19 @@ SETVARS=$(jq -r '.scriptsFolder' $PARMS)'set_common_vars.sh'
 #
 "$SLATE_SCRIPTS_FOLDER"header.sh 'Creating Individual Signatures Model'
 
+ARRAY_OPTIONAL_PARAMETERS=()
+
+if [ "$(jq -r '.layers_rowid_fk' $PARMS)" ] && [ "$(jq -r '.layers_rowid_fk' $PARMS)" != 'null' ]; then
+  ARRAY_OPTIONAL_PARAMETERS+=( --layers_sql_rowid $(jq -r '.layers_rowid_fk' $PARMS) )
+fi
+
 #
 # ----- 
 #
 "$SLATE_PYTHON_APPS_FOLDER"createsignatures.py \
 --resolution_rowid_fk $(jq -r '.resolutionRowid' $PARMS) \
 --places_sql_rowid $(jq -r '.places_rowid_fk' $PARMS) \
+"${ARRAY_OPTIONAL_PARAMETERS[@]}" \
 --process_rowid_fk $(jq -r '.processRowid' $PARMS) \
 --project_rowid_fk $(jq -r '.projectRowid' $PARMS) \
 -bm
