@@ -114,6 +114,8 @@ class slateApp extends algaeApp
   {
     echo '<ul>';
     echo '<li>', $this->getPageLink($this->getURLBase() . 'graph_proximity.php', 'Proximity', algaeAccess::ROLE_READ, $this->config->app_name, ''), '</li>';
+    
+    echo '<li>', $this->getPageLink($this->getURLBase() . algaePage::getPage('slateGraphXY', algaePage::GRAPHPAGE), 'XY', algaeAccess::ROLE_READ, $this->config->app_name, ''), '</li>';
     echo '</ul>';
   }
   
